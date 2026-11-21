@@ -1,0 +1,25 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "type": "java",
+            "name": "MenuGalaxia",
+            "request": "launch",
+            "mainClass": "juego.ui.MenuGalaxia",
+            "classPaths": [
+                "${workspaceFolder}/Defensores_de_la_Galaxia/out",
+                "${workspaceFolder}/Defensores_de_la_Galaxia/src/main/resources"
+            ]
+        },
+        {
+            "type": "java",
+            "name": "Prueba de sprites",
+            "request": "launch",
+            "mainClass": "juego.pruebajuego.PanelPruebaGrilla",
+            "classPaths": [
+                "${workspaceFolder}/Defensores_de_la_Galaxia/out",
+                "${workspaceFolder}/Defensores_de_la_Galaxia/src/main/resources"
+            ]
+        }
+    ]
+}
