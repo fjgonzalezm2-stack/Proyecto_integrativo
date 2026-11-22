@@ -1,0 +1,7 @@
+{
+    "java.project.sourcePaths": [
+        "Defensores_de_la_Galaxia/src/main/java",
+        "Defensores_de_la_Galaxia/src/main/resources"
+    ],
+    "java.project.outputPath": "Defensores_de_la_Galaxia/out"
+}
