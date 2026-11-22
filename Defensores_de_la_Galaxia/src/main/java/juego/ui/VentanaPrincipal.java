@@ -5,12 +5,16 @@
 package juego.ui;
 import java.awt.*;
 import javax.swing.*;
+import juego.fondo.JuegoFondo;
+
 public class VentanaPrincipal extends JFrame {
     private CardLayout card;
     private JPanel pnlPrincipal;
+    private Timer timerFondo;
+
     public VentanaPrincipal() {
         setTitle("Defensores de la Galaxia");
-        setSize(500, 500);
+        setSize(800, 600);
         setLocationRelativeTo(null);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         // Creamos el CardLayout
@@ -19,14 +23,18 @@ public class VentanaPrincipal extends JFrame {
         // Creamos las pantallas
         PanelMenu menu = new PanelMenu(this);
         PanelOpciones opciones = new PanelOpciones(this);
-        // Pantalla provisional del juego
+        // Pantalla del juego con fondo animado
         JPanel pnlJuego = new JPanel(new BorderLayout());
-        pnlJuego.setBackground(Color.BLACK);
-        JLabel lblJuego = new JLabel("PANTALLA DEL JUEGO",SwingConstants.CENTER);
-        lblJuego.setForeground(Color.GREEN);
-        pnlJuego.add(lblJuego, BorderLayout.CENTER);
+        JuegoFondo fondo = new JuegoFondo();
+        pnlJuego.add(fondo, BorderLayout.CENTER);
         JButton btnVolver = new JButton("Volver al menu");
         pnlJuego.add(btnVolver, BorderLayout.SOUTH);
+
+        timerFondo = new Timer(16, e -> {
+            fondo.actualizarFondo();
+            fondo.repaint();
+        });
+
         btnVolver.addActionListener(e -> {
             mostrarPantalla("Menu");
         });
@@ -40,5 +48,10 @@ public class VentanaPrincipal extends JFrame {
     // Metodo para cambiar de pantalla
     public void mostrarPantalla(String nombre) {
         card.show(pnlPrincipal, nombre);
+        if ("Juego".equals(nombre)) {
+            timerFondo.start();
+        } else {
+            timerFondo.stop();
+        }
     }
 }
