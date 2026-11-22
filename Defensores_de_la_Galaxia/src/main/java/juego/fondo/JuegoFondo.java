@@ -4,33 +4,47 @@ import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.util.Random;
 
-import javax.swing.JFrame;
 import javax.swing.JPanel;
 import javax.swing.Timer;
 
 public class JuegoFondo extends JPanel {
 
-    private int[] estrellasX = new int[100];
-    private int[] estrellasY = new int[100];
-    private int[] estrellasVelocidad = new int[100];
+    private final int[] estrellasX = new int[100];
+    private final int[] estrellasY = new int[100];
+    private final int[] estrellasVelocidad = new int[100];
+    private final Random random = new Random();
+    private final Timer timer;
 
     public JuegoFondo() {
-        Random rand = new Random();
         for (int i = 0; i < 100; i++) {
-            estrellasX[i] = rand.nextInt(800);
-            estrellasY[i] = rand.nextInt(600);
-            estrellasVelocidad[i] = rand.nextInt(3) + 1; 
+            estrellasX[i] = random.nextInt(800);
+            estrellasY[i] = random.nextInt(600);
+            estrellasVelocidad[i] = random.nextInt(3) + 1;
         }
+        timer = new Timer(16, e -> {
+            actualizarFondo();
+            repaint();
+        });
+    }
+
+    public void iniciarAnimacion() {
+        if (!timer.isRunning()) {
+            timer.start();
+        }
+    }
+
+    public void detenerAnimacion() {
+        timer.stop();
     }
 
     public void actualizarFondo() {
         for (int i = 0; i < 100; i++) {
             estrellasY[i] += estrellasVelocidad[i];
-            
+
             if (estrellasY[i] > getHeight()) {
                 estrellasY[i] = 0;
                 int ancho = getWidth() > 0 ? getWidth() : 800;
-                estrellasX[i] = new Random().nextInt(ancho);
+                estrellasX[i] = random.nextInt(ancho);
             }
         }
     }
@@ -45,25 +59,8 @@ public class JuegoFondo extends JPanel {
 
         g2d.setColor(Color.WHITE);
         for (int i = 0; i < 100; i++) {
-            int tamaño = estrellasVelocidad[i]; 
+            int tamaño = estrellasVelocidad[i];
             g2d.fillRect(estrellasX[i], estrellasY[i], tamaño, tamaño);
         }
-    }
-
-    public static void main(String[] args) {
-        JFrame ventana = new JFrame("Defensores de la Galaxia - Fondo");
-        JuegoFondo panelFondo = new JuegoFondo();
-        
-        ventana.add(panelFondo);
-        ventana.setSize(800, 600);
-        ventana.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        ventana.setLocationRelativeTo(null);
-        ventana.setVisible(true);
-
-        Timer timer = new Timer(16, e -> {
-            panelFondo.actualizarFondo();
-            panelFondo.repaint();
-        });
-        timer.start();
     }
 }

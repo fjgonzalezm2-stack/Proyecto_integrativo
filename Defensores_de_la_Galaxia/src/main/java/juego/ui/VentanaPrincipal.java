@@ -10,7 +10,7 @@ import juego.fondo.JuegoFondo;
 public class VentanaPrincipal extends JFrame {
     private CardLayout card;
     private JPanel pnlPrincipal;
-    private Timer timerFondo;
+    private JuegoFondo fondo;
 
     public VentanaPrincipal() {
         setTitle("Defensores de la Galaxia");
@@ -25,15 +25,10 @@ public class VentanaPrincipal extends JFrame {
         PanelOpciones opciones = new PanelOpciones(this);
         // Pantalla del juego con fondo animado
         JPanel pnlJuego = new JPanel(new BorderLayout());
-        JuegoFondo fondo = new JuegoFondo();
+        fondo = new JuegoFondo();
         pnlJuego.add(fondo, BorderLayout.CENTER);
         JButton btnVolver = new JButton("Volver al menu");
         pnlJuego.add(btnVolver, BorderLayout.SOUTH);
-
-        timerFondo = new Timer(16, e -> {
-            fondo.actualizarFondo();
-            fondo.repaint();
-        });
 
         btnVolver.addActionListener(e -> {
             mostrarPantalla("Menu");
@@ -49,9 +44,9 @@ public class VentanaPrincipal extends JFrame {
     public void mostrarPantalla(String nombre) {
         card.show(pnlPrincipal, nombre);
         if ("Juego".equals(nombre)) {
-            timerFondo.start();
+            fondo.iniciarAnimacion();
         } else {
-            timerFondo.stop();
+            fondo.detenerAnimacion();
         }
     }
 }
