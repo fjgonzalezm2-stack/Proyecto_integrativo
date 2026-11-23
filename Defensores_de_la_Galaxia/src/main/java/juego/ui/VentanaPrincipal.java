@@ -19,6 +19,7 @@ public class VentanaPrincipal extends JFrame {
     private JuegoFondo fondo;
     private PanelMenu menu;
     private PanelOpciones opciones;
+    private PanelPausa pausa;
     private GestorAudios gestorAudios = new GestorAudios();
 
     public VentanaPrincipal() {
@@ -32,6 +33,7 @@ public class VentanaPrincipal extends JFrame {
         // Creamos las pantallas
         menu = new PanelMenu(this);
         opciones = new PanelOpciones(this);
+        pausa = new PanelPausa(this);
         PantallaDerrota derrota = new PantallaDerrota(this);
         PantallaVictoria victoria = new PantallaVictoria(this);
         PantallaVictoriaFinal victoriaFinal = new PantallaVictoriaFinal(this);
@@ -48,12 +50,13 @@ public class VentanaPrincipal extends JFrame {
         // Registramos las pantallas
         pnlPrincipal.add(menu, "Menu");
         pnlPrincipal.add(opciones, "Opciones");
+        pnlPrincipal.add(pausa, "Pausa");
         pnlPrincipal.add(pnlJuego, "Juego");
         pnlPrincipal.add(derrota, "Derrota");
         pnlPrincipal.add(victoria, "Victoria");
         pnlPrincipal.add(victoriaFinal, "VictoriaFinal");
         add(pnlPrincipal);
-        mostrarPantalla("Menu");
+        mostrarPantalla("Pausa");
         gestorAudios.reproducirMusica("menu.wav");
     }
     // Metodo para cambiar de pantalla
@@ -76,6 +79,11 @@ public class VentanaPrincipal extends JFrame {
         opciones.iniciarAnimacion();
     } else {
         opciones.detenerAnimacion();
+    }
+    if ("Pausa".equals(nombre)) {
+        pausa.iniciarAnimacion();
+    } else {
+        pausa.detenerAnimacion();
     }
     }
     public GestorAudios getGestorAudios() {
