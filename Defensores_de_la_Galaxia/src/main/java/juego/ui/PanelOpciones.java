@@ -59,7 +59,10 @@ public class PanelOpciones extends JPanel {
         // EVENTOS
         sliderVolumen.addChangeListener(e -> {
             int valor = sliderVolumen.getValue();
-            lblVolumen.setText("Volumen: " + valor + "%" );
+            lblVolumen.setText("Volumen: " + valor + "%");
+
+            ventana.getGestorAudios().setVolumen(valor);
+
             if (valor > 0) {
                 volumenAnterior = valor;
                 btnSilenciar.setText("Silenciar");

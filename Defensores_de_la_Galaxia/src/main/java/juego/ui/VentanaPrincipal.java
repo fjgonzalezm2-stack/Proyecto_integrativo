@@ -10,6 +10,7 @@ import javax.swing.JButton;
 import javax.swing.JFrame;
 import javax.swing.JPanel;
 
+import juego.audio.GestorAudios;
 import juego.fondo.JuegoFondo;
 
 public class VentanaPrincipal extends JFrame {
@@ -18,6 +19,7 @@ public class VentanaPrincipal extends JFrame {
     private JuegoFondo fondo;
     private PanelMenu menu;
     private PanelOpciones opciones;
+    private GestorAudios gestorAudios = new GestorAudios();
 
     public VentanaPrincipal() {
         setTitle("Defensores de la Galaxia");
@@ -52,6 +54,7 @@ public class VentanaPrincipal extends JFrame {
         pnlPrincipal.add(victoriaFinal, "VictoriaFinal");
         add(pnlPrincipal);
         mostrarPantalla("Menu");
+        gestorAudios.reproducirMusica("menu.wav");
     }
     // Metodo para cambiar de pantalla
     public void mostrarPantalla(String nombre) {
@@ -75,4 +78,7 @@ public class VentanaPrincipal extends JFrame {
         opciones.detenerAnimacion();
     }
     }
+    public GestorAudios getGestorAudios() {
+    return gestorAudios;
+}
 }
