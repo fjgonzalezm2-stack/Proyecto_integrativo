@@ -3,8 +3,13 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
 package juego.ui;
-import java.awt.*;
-import javax.swing.*;
+import java.awt.BorderLayout;
+import java.awt.CardLayout;
+
+import javax.swing.JButton;
+import javax.swing.JFrame;
+import javax.swing.JPanel;
+
 import juego.fondo.JuegoFondo;
 
 public class VentanaPrincipal extends JFrame {
@@ -23,6 +28,9 @@ public class VentanaPrincipal extends JFrame {
         // Creamos las pantallas
         PanelMenu menu = new PanelMenu(this);
         PanelOpciones opciones = new PanelOpciones(this);
+        PantallaDerrota derrota = new PantallaDerrota(this);
+        PantallaVictoria victoria = new PantallaVictoria(this);
+        PantallaVictoriaFinal victoriaFinal = new PantallaVictoriaFinal(this);
         // Pantalla del juego con fondo animado
         JPanel pnlJuego = new JPanel(new BorderLayout());
         fondo = new JuegoFondo();
@@ -37,6 +45,9 @@ public class VentanaPrincipal extends JFrame {
         pnlPrincipal.add(menu, "Menu");
         pnlPrincipal.add(opciones, "Opciones");
         pnlPrincipal.add(pnlJuego, "Juego");
+        pnlPrincipal.add(derrota, "Derrota");
+        pnlPrincipal.add(victoria, "Victoria");
+        pnlPrincipal.add(victoriaFinal, "VictoriaFinal");
         add(pnlPrincipal);
         mostrarPantalla("Menu");
     }
