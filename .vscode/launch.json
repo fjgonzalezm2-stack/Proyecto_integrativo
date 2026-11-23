@@ -3,9 +3,9 @@
     "configurations": [
         {
             "type": "java",
-            "name": "MenuGalaxia",
+            "name": "Pantallas",
             "request": "launch",
-            "mainClass": "juego.ui.MenuGalaxia",
+            "mainClass": "juego.pruebajuego.Pantallas",
             "projectName": "defensores-de-la-galaxia"
         },
         {
