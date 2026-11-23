@@ -3,23 +3,40 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
 package juego.ui;
-import java.awt.*;
-import javax.swing.*;
+import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Dimension;
+import java.awt.Font;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
+import java.awt.Insets;
+
+import javax.swing.JButton;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.SwingConstants;
+
+import juego.fondo.JuegoFondo;
+
 public class PanelMenu extends JPanel {
+    private JuegoFondo fondoMenu;
     public PanelMenu(VentanaPrincipal ventana) {
         setLayout(new BorderLayout());
         setBackground(Color.BLACK);
+        fondoMenu = new JuegoFondo();
+        fondoMenu.setLayout(new BorderLayout());
+        add(fondoMenu, BorderLayout.CENTER);
         // Panel del titulo
         JPanel pnlTitulo = new JPanel();
-        pnlTitulo.setBackground(Color.BLACK);
+        pnlTitulo.setOpaque(false);
         JLabel lblTitulo = new JLabel("DEFENSORES DE LA GALAXIA",SwingConstants.CENTER);
         lblTitulo.setFont(new Font("Times New Roman", Font.BOLD, 25));
         lblTitulo.setForeground(Color.GREEN);
         pnlTitulo.add(lblTitulo);
-        add(pnlTitulo, BorderLayout.NORTH);
+        fondoMenu.add(pnlTitulo, BorderLayout.NORTH);
         // Panel de botones
         JPanel pnlBotones = new JPanel(new GridBagLayout());
-        pnlBotones.setBackground(Color.BLACK);
+        pnlBotones.setOpaque(false);
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.gridx = 0;
         gbc.fill = GridBagConstraints.HORIZONTAL;
@@ -37,7 +54,7 @@ public class PanelMenu extends JPanel {
             botones[i].setFocusPainted(false);
             pnlBotones.add(botones[i], gbc);
         }
-        add(pnlBotones, BorderLayout.CENTER);
+        fondoMenu.add(pnlBotones, BorderLayout.CENTER);
         // EVENTOS
         btnInicio.addActionListener(e -> {
             ventana.mostrarPantalla("Juego");
@@ -49,5 +66,13 @@ public class PanelMenu extends JPanel {
             ventana.dispose();
         });
         // Puntuaciones se implementara despues
-    }
+        } 
+        public void iniciarAnimacion() {
+            fondoMenu.iniciarAnimacion();
+        }
+
+        public void detenerAnimacion() {
+            fondoMenu.detenerAnimacion();
+        
+        }
 }

@@ -3,13 +3,28 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
 package juego.ui;
-import java.awt.*;
-import javax.swing.*;
+import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Font;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
+import java.awt.Insets;
+
+import javax.swing.JButton;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.JSlider;
+
+import juego.fondo.JuegoFondo;
 public class PanelOpciones extends JPanel {
     private int volumenAnterior = 50;
+    private JuegoFondo fondoOpciones;
     public PanelOpciones(VentanaPrincipal ventana) {
-        setLayout(new GridBagLayout());
+        setLayout(new BorderLayout());
         setBackground(Color.BLACK);
+        fondoOpciones = new JuegoFondo();
+        fondoOpciones.setLayout(new GridBagLayout());
+        add(fondoOpciones, BorderLayout.CENTER);
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.gridx = 0;
         gbc.insets = new Insets(15, 0, 15, 0);
@@ -18,29 +33,29 @@ public class PanelOpciones extends JPanel {
         lblOpciones.setFont(new Font("Arial", Font.BOLD, 30));
         lblOpciones.setForeground(Color.GREEN);
         gbc.gridy = 0;
-        add(lblOpciones, gbc);
+        fondoOpciones.add(lblOpciones, gbc);
         // Porcentaje de volumen
         JLabel lblVolumen = new JLabel("Volumen: 50%");
         lblVolumen.setForeground(Color.GREEN);
         gbc.gridy = 1;
-        add(lblVolumen, gbc);
+        fondoOpciones.add(lblVolumen, gbc);
         // Barra de volumen
         JSlider sliderVolumen = new JSlider(0, 100, 50);
-        sliderVolumen.setBackground(Color.BLACK);
+        sliderVolumen.setOpaque(false);
         sliderVolumen.setForeground(Color.GREEN);
         sliderVolumen.setMajorTickSpacing(25);
         sliderVolumen.setPaintTicks(true);
         sliderVolumen.setPaintLabels(true);
         gbc.gridy = 2;
-        add(sliderVolumen, gbc);
+        fondoOpciones.add(sliderVolumen, gbc);
         // Boton silenciar
         JButton btnSilenciar = new JButton("Silenciar");
         gbc.gridy = 3;
-        add(btnSilenciar, gbc);
+        fondoOpciones.add(btnSilenciar, gbc);
         // Boton volver
         JButton btnVolver = new JButton("Volver al menu");
         gbc.gridy = 4;
-        add(btnVolver, gbc);
+        fondoOpciones.add(btnVolver, gbc);
         // EVENTOS
         sliderVolumen.addChangeListener(e -> {
             int valor = sliderVolumen.getValue();
@@ -62,5 +77,11 @@ public class PanelOpciones extends JPanel {
         btnVolver.addActionListener(e -> {
             ventana.mostrarPantalla("Menu");
         });
+    }
+    public void iniciarAnimacion() {
+    fondoOpciones.iniciarAnimacion();
+    }
+    public void detenerAnimacion() {
+        fondoOpciones.detenerAnimacion();
     }
 }

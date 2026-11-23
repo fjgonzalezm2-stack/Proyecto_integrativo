@@ -16,6 +16,8 @@ public class VentanaPrincipal extends JFrame {
     private CardLayout card;
     private JPanel pnlPrincipal;
     private JuegoFondo fondo;
+    private PanelMenu menu;
+    private PanelOpciones opciones;
 
     public VentanaPrincipal() {
         setTitle("Defensores de la Galaxia");
@@ -26,8 +28,8 @@ public class VentanaPrincipal extends JFrame {
         card = new CardLayout();
         pnlPrincipal = new JPanel(card);
         // Creamos las pantallas
-        PanelMenu menu = new PanelMenu(this);
-        PanelOpciones opciones = new PanelOpciones(this);
+        menu = new PanelMenu(this);
+        opciones = new PanelOpciones(this);
         PantallaDerrota derrota = new PantallaDerrota(this);
         PantallaVictoria victoria = new PantallaVictoria(this);
         PantallaVictoriaFinal victoriaFinal = new PantallaVictoriaFinal(this);
@@ -53,11 +55,24 @@ public class VentanaPrincipal extends JFrame {
     }
     // Metodo para cambiar de pantalla
     public void mostrarPantalla(String nombre) {
-        card.show(pnlPrincipal, nombre);
-        if ("Juego".equals(nombre)) {
-            fondo.iniciarAnimacion();
-        } else {
-            fondo.detenerAnimacion();
-        }
+    card.show(pnlPrincipal, nombre);
+
+    if ("Juego".equals(nombre)) {
+        fondo.iniciarAnimacion();
+    } else {
+        fondo.detenerAnimacion();
+    }
+
+    if ("Menu".equals(nombre)) {
+        menu.iniciarAnimacion();
+    } else {
+        menu.detenerAnimacion();
+    }
+
+    if ("Opciones".equals(nombre)) {
+        opciones.iniciarAnimacion();
+    } else {
+        opciones.detenerAnimacion();
+    }
     }
 }
