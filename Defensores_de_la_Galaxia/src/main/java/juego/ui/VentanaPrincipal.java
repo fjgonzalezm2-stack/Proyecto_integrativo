@@ -24,6 +24,7 @@ public class VentanaPrincipal extends JFrame {
     private PanelMenu menu;
     private PanelOpciones opciones;
     private PanelPausa pausa;
+    private PanelCreditos creditos;
     private String pantallaActual = "Menu";
     private GestorAudios gestorAudios = new GestorAudios();
 
@@ -39,6 +40,7 @@ public class VentanaPrincipal extends JFrame {
         menu = new PanelMenu(this);
         opciones = new PanelOpciones(this);
         pausa = new PanelPausa(this);
+        creditos= new PanelCreditos(this);
         PantallaDerrota derrota = new PantallaDerrota(this);
         PantallaVictoria victoria = new PantallaVictoria(this);
         PantallaVictoriaFinal victoriaFinal = new PantallaVictoriaFinal(this);
@@ -56,6 +58,7 @@ public class VentanaPrincipal extends JFrame {
         pnlPrincipal.add(menu, "Menu");
         pnlPrincipal.add(opciones, "Opciones");
         pnlPrincipal.add(pausa, "Pausa");
+        pnlPrincipal.add(creditos,"Creditos");
         pnlPrincipal.add(pnlJuego, "Juego");
         pnlPrincipal.add(derrota, "Derrota");
         pnlPrincipal.add(victoria, "Victoria");
@@ -67,11 +70,16 @@ public class VentanaPrincipal extends JFrame {
     }
     // Metodo para cambiar de pantalla
     public void mostrarPantalla(String nombre) {
+    if (("Juego".equals(pantallaActual) || "Pausa".equals(pantallaActual))
+        && !"Juego".equals(nombre) && !"Pausa".equals(nombre)) {
+    gestorAudios.reproducirMusica("menu.wav");
+    }
     pantallaActual = nombre;
     card.show(pnlPrincipal, nombre);
 
     if ("Juego".equals(nombre)) {
         fondo.iniciarAnimacion();
+        gestorAudios.detenerMusica();
     } else {
         fondo.detenerAnimacion();
     }
@@ -91,6 +99,11 @@ public class VentanaPrincipal extends JFrame {
         pausa.iniciarAnimacion();
     } else {
         pausa.detenerAnimacion();
+    }
+    if ("Creditos".equals(nombre)) {
+    creditos.iniciarAnimacion();
+    } else {
+        creditos.detenerAnimacion();
     }
     }
     public GestorAudios getGestorAudios() {

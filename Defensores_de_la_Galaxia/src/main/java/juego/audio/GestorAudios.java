@@ -62,5 +62,12 @@ public class GestorAudios {
                 Math.min(control.getMaximum(), decibelios)));
     }
 }
+public void detenerMusica() {
+    if (musica != null) {
+        musica.stop();
+        musica.close();
+        musica = null;
+    }
+}
 }
 

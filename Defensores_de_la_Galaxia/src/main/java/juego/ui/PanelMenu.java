@@ -44,8 +44,9 @@ public class PanelMenu extends JPanel {
         JButton btnInicio = new JButton("Iniciar");
         JButton btnRecord = new JButton("Puntuaciones");
         JButton btnOpciones = new JButton("Opciones");
+        JButton btnCreditos= new JButton("Creditos");
         JButton btnSalir = new JButton("Salir");
-        JButton[] botones = {btnInicio, btnRecord, btnOpciones, btnSalir};
+        JButton[] botones = {btnInicio, btnRecord, btnOpciones,btnCreditos, btnSalir};
         for (int i = 0; i < botones.length; i++) {
             gbc.gridy = i;
             botones[i].setPreferredSize(new Dimension(150, 30));
@@ -61,6 +62,9 @@ public class PanelMenu extends JPanel {
         });
         btnOpciones.addActionListener(e -> {
             ventana.mostrarPantalla("Opciones");
+        });
+        btnCreditos.addActionListener(e -> {
+            ventana.mostrarPantalla("Creditos");
         });
         btnSalir.addActionListener(e -> {
             ventana.dispose();
