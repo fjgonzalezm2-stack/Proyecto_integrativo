@@ -29,6 +29,7 @@ public class PanelPausa extends JPanel {
         lblPausa.setHorizontalAlignment(SwingConstants.CENTER);
 
         fondoPausa.add(lblPausa, BorderLayout.NORTH);
+        
         // Panel de botones
         JPanel pnlBotones = new JPanel(new GridBagLayout());
         pnlBotones.setOpaque(false);
@@ -48,6 +49,13 @@ public class PanelPausa extends JPanel {
         gbc.gridy = 2;
         pnlBotones.add(btnVolver, gbc);
         fondoPausa.add(pnlBotones, BorderLayout.CENTER);
+        btnContinuar.addActionListener(e -> {
+        ventana.mostrarPantalla("Juego");
+        });
+        // Boton volver al menu
+        btnVolver.addActionListener(e -> {
+            ventana.mostrarPantalla("Menu");
+        });
         JButton[] botones = {btnContinuar, btnReiniciar, btnVolver};
         for (JButton boton : botones) {
             boton.setPreferredSize(new Dimension(180, 35));

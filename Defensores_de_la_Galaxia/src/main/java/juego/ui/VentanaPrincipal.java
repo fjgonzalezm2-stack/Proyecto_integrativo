@@ -5,10 +5,14 @@
 package juego.ui;
 import java.awt.BorderLayout;
 import java.awt.CardLayout;
+import java.awt.event.ActionEvent;
 
+import javax.swing.AbstractAction;
 import javax.swing.JButton;
+import javax.swing.JComponent;
 import javax.swing.JFrame;
 import javax.swing.JPanel;
+import javax.swing.KeyStroke;
 
 import juego.audio.GestorAudios;
 import juego.fondo.JuegoFondo;
@@ -20,6 +24,7 @@ public class VentanaPrincipal extends JFrame {
     private PanelMenu menu;
     private PanelOpciones opciones;
     private PanelPausa pausa;
+    private String pantallaActual = "Menu";
     private GestorAudios gestorAudios = new GestorAudios();
 
     public VentanaPrincipal() {
@@ -56,11 +61,13 @@ public class VentanaPrincipal extends JFrame {
         pnlPrincipal.add(victoria, "Victoria");
         pnlPrincipal.add(victoriaFinal, "VictoriaFinal");
         add(pnlPrincipal);
-        mostrarPantalla("Pausa");
+        configurarTeclas();
+        mostrarPantalla("Menu");
         gestorAudios.reproducirMusica("menu.wav");
     }
     // Metodo para cambiar de pantalla
     public void mostrarPantalla(String nombre) {
+    pantallaActual = nombre;
     card.show(pnlPrincipal, nombre);
 
     if ("Juego".equals(nombre)) {
@@ -88,5 +95,36 @@ public class VentanaPrincipal extends JFrame {
     }
     public GestorAudios getGestorAudios() {
     return gestorAudios;
+}
+private void configurarTeclas() {
+
+    // Tecla P: pausar y continuar
+    pnlPrincipal.getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW)
+            .put(KeyStroke.getKeyStroke("released P"), "pausar");
+
+    pnlPrincipal.getActionMap().put("pausar", new AbstractAction() {
+        @Override
+        public void actionPerformed(ActionEvent e) {
+            if ("Juego".equals(pantallaActual)) {
+                mostrarPantalla("Pausa");
+            } else if ("Pausa".equals(pantallaActual)) {
+                mostrarPantalla("Juego");
+            }
+        }
+    });
+
+    // Tecla ESC: volver al menu
+    pnlPrincipal.getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW)
+            .put(KeyStroke.getKeyStroke("released ESCAPE"), "volverMenu");
+
+    pnlPrincipal.getActionMap().put("volverMenu", new AbstractAction() {
+        @Override
+        public void actionPerformed(ActionEvent e) {
+            if ("Juego".equals(pantallaActual) ||
+                "Pausa".equals(pantallaActual)) {
+                mostrarPantalla("Menu");
+            }
+        }
+    });
 }
 }
