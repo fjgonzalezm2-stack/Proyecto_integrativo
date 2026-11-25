@@ -23,7 +23,7 @@ public class PanelPausa extends JPanel {
         fondoPausa.setLayout(new BorderLayout());
         add(fondoPausa, BorderLayout.CENTER);
         // Titulo
-        JLabel lblPausa = new JLabel("JUEGO EN PAUSA");
+        JLabel lblPausa = new JLabel("PAUSA");
         lblPausa.setFont(new Font("Arial", Font.BOLD, 30));
         lblPausa.setForeground(Color.GREEN);
         lblPausa.setHorizontalAlignment(SwingConstants.CENTER);
@@ -68,7 +68,7 @@ public class PanelPausa extends JPanel {
         });
         // Boton volver al menu
         btnVolver.addActionListener(e -> {
-            ventana.mostrarPantalla("Menu");
+            ventana.mostrarPantalla("Confirmacion");
         });
         JButton[] botones = {btnContinuar, btnReiniciar, btnVolver,btnOpcion,btnControles};
         for (JButton boton : botones) {
