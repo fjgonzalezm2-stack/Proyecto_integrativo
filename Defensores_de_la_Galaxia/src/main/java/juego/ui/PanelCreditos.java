@@ -65,11 +65,11 @@ public class PanelCreditos extends JPanel {
 
         String[] integrantes = {
             "Isaac Millalén",
-            "Francisco Gonzales",
+            "Francisco Gonzalez",
             "Javiera Pareja",
             "Joaquin León",
             "Nicolas Reyes",
-            "Reconocimiento a Cristobal Huento"
+            "Reconocimiento a Cristobal Huenteo"
         };
 
         for (String nombre : integrantes) {
