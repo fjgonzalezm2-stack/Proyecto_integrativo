@@ -78,7 +78,7 @@ public class PanelOpciones extends JPanel {
             }
         });
         btnVolver.addActionListener(e -> {
-            ventana.mostrarPantalla("Menu");
+            ventana.volverDesdeOpciones();
         });
     }
     public void iniciarAnimacion() {

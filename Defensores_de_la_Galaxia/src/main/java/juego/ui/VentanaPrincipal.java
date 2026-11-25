@@ -8,7 +8,6 @@ import java.awt.CardLayout;
 import java.awt.event.ActionEvent;
 
 import javax.swing.AbstractAction;
-import javax.swing.JButton;
 import javax.swing.JComponent;
 import javax.swing.JFrame;
 import javax.swing.JPanel;
@@ -25,7 +24,11 @@ public class VentanaPrincipal extends JFrame {
     private PanelOpciones opciones;
     private PanelPausa pausa;
     private PanelCreditos creditos;
+    private PanelHud hud;
+    private PanelControles controles;
+    private String origenControles = "Menu";
     private String pantallaActual = "Menu";
+    private String origenOpciones = "Menu";
     private GestorAudios gestorAudios = new GestorAudios();
 
     public VentanaPrincipal() {
@@ -41,24 +44,24 @@ public class VentanaPrincipal extends JFrame {
         opciones = new PanelOpciones(this);
         pausa = new PanelPausa(this);
         creditos= new PanelCreditos(this);
+        controles= new PanelControles(this);
         PantallaDerrota derrota = new PantallaDerrota(this);
         PantallaVictoria victoria = new PantallaVictoria(this);
         PantallaVictoriaFinal victoriaFinal = new PantallaVictoriaFinal(this);
         // Pantalla del juego con fondo animado
         JPanel pnlJuego = new JPanel(new BorderLayout());
+
         fondo = new JuegoFondo();
         pnlJuego.add(fondo, BorderLayout.CENTER);
-        JButton btnVolver = new JButton("Volver al menu");
-        pnlJuego.add(btnVolver, BorderLayout.SOUTH);
-
-        btnVolver.addActionListener(e -> {
-            mostrarPantalla("Menu");
-        });
+        hud = new PanelHud();
+        pnlJuego.add(hud, BorderLayout.NORTH);
+        
         // Registramos las pantallas
         pnlPrincipal.add(menu, "Menu");
         pnlPrincipal.add(opciones, "Opciones");
         pnlPrincipal.add(pausa, "Pausa");
         pnlPrincipal.add(creditos,"Creditos");
+        pnlPrincipal.add(controles,"Controles");
         pnlPrincipal.add(pnlJuego, "Juego");
         pnlPrincipal.add(derrota, "Derrota");
         pnlPrincipal.add(victoria, "Victoria");
@@ -70,6 +73,12 @@ public class VentanaPrincipal extends JFrame {
     }
     // Metodo para cambiar de pantalla
     public void mostrarPantalla(String nombre) {
+    if ("Controles".equals(nombre)) {
+        origenControles = pantallaActual;
+    }    
+    if ("Opciones".equals(nombre)) {
+        origenOpciones = pantallaActual;
+    }
     if (("Juego".equals(pantallaActual) || "Pausa".equals(pantallaActual))
         && !"Juego".equals(nombre) && !"Pausa".equals(nombre)) {
     gestorAudios.reproducirMusica("menu.wav");
@@ -101,14 +110,38 @@ public class VentanaPrincipal extends JFrame {
         pausa.detenerAnimacion();
     }
     if ("Creditos".equals(nombre)) {
-    creditos.iniciarAnimacion();
+        creditos.iniciarAnimacion();
     } else {
         creditos.detenerAnimacion();
+    }
+    if ("Controles".equals(nombre)){
+        controles.iniciarAnimacion();
+    }else{
+        controles.detenerAnimacion();
     }
     }
     public GestorAudios getGestorAudios() {
     return gestorAudios;
-}
+    }
+    public void volverDesdeOpciones() {
+        mostrarPantalla(origenOpciones);
+    } 
+    public void volverDesdeControles() {
+    mostrarPantalla(origenControles);
+    }
+    public void salirJuego() {
+        gestorAudios.detenerMusica();
+
+        fondo.detenerAnimacion();
+        menu.detenerAnimacion();
+        opciones.detenerAnimacion();
+        pausa.detenerAnimacion();
+        creditos.detenerAnimacion();
+        controles.detenerAnimacion();
+
+        dispose();
+        System.exit(0);
+    }
 private void configurarTeclas() {
 
     // Tecla P: pausar y continuar

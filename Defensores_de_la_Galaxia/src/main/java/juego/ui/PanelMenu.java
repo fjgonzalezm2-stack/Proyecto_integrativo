@@ -45,8 +45,9 @@ public class PanelMenu extends JPanel {
         JButton btnRecord = new JButton("Puntuaciones");
         JButton btnOpciones = new JButton("Opciones");
         JButton btnCreditos= new JButton("Creditos");
+        JButton btnControles= new JButton("Controles");
         JButton btnSalir = new JButton("Salir");
-        JButton[] botones = {btnInicio, btnRecord, btnOpciones,btnCreditos, btnSalir};
+        JButton[] botones = {btnInicio, btnRecord, btnOpciones,btnCreditos,btnControles, btnSalir};
         for (int i = 0; i < botones.length; i++) {
             gbc.gridy = i;
             botones[i].setPreferredSize(new Dimension(150, 30));
@@ -66,8 +67,11 @@ public class PanelMenu extends JPanel {
         btnCreditos.addActionListener(e -> {
             ventana.mostrarPantalla("Creditos");
         });
+        btnControles.addActionListener(e->{
+            ventana.mostrarPantalla("Controles");
+        });
         btnSalir.addActionListener(e -> {
-            ventana.dispose();
+            ventana.salirJuego();
         });
         // Puntuaciones se implementara despues
         } 

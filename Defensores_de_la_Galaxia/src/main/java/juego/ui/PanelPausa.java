@@ -47,23 +47,30 @@ public class PanelPausa extends JPanel {
         JButton btnOpcion= new JButton("Opciones");
         gbc.gridy=2;
         pnlBotones.add(btnOpcion,gbc);
+        // Boton controles
+        JButton btnControles= new JButton("Controles");
+        gbc.gridy=3;
+        pnlBotones.add(btnControles,gbc);
         // Boton volver
         JButton btnVolver = new JButton("Volver al menu");
-        gbc.gridy = 3;
+        gbc.gridy = 4;
         pnlBotones.add(btnVolver, gbc);
         fondoPausa.add(pnlBotones, BorderLayout.CENTER);
         btnContinuar.addActionListener(e -> {
-        ventana.mostrarPantalla("Juego");
+            ventana.mostrarPantalla("Juego"); 
         });
         //Accion de boton opciones
         btnOpcion.addActionListener(e -> {
             ventana.mostrarPantalla("Opciones");
         });
+        btnControles.addActionListener(e->{
+            ventana.mostrarPantalla("Controles");
+        });
         // Boton volver al menu
         btnVolver.addActionListener(e -> {
             ventana.mostrarPantalla("Menu");
         });
-        JButton[] botones = {btnContinuar, btnReiniciar, btnVolver,btnOpcion};
+        JButton[] botones = {btnContinuar, btnReiniciar, btnVolver,btnOpcion,btnControles};
         for (JButton boton : botones) {
             boton.setPreferredSize(new Dimension(180, 35));
             boton.setBackground(Color.BLACK);
