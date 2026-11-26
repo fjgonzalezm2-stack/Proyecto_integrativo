@@ -2,6 +2,8 @@ package juego.fondo;
 import java.awt.Color;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
+import java.awt.event.ComponentAdapter;
+import java.awt.event.ComponentEvent;
 import java.util.Random;
 
 import javax.swing.JPanel;
@@ -25,6 +27,28 @@ public class JuegoFondo extends JPanel {
             actualizarFondo();
             repaint();
         });
+        // Adaptar las estrellas al tamaño de la ventana
+    addComponentListener(new ComponentAdapter() {
+        @Override
+        public void componentResized(ComponentEvent e) {
+            redistribuirEstrellas();
+    }
+});
+    }
+    private void redistribuirEstrellas() {
+    int ancho = getWidth();
+    int alto = getHeight();
+
+    if (ancho <= 0 || alto <= 0) {
+        return;
+    }
+
+    for (int i = 0; i < estrellasX.length; i++) {
+        estrellasX[i] = random.nextInt(ancho);
+        estrellasY[i] = random.nextInt(alto);
+    }
+
+    repaint();
     }
 
     public void iniciarAnimacion() {
