@@ -133,7 +133,7 @@ public class VentanaPrincipal extends JFrame {
             gestorAudios.reproducirMusica("menu.wav");
             break;
         case "Creditos":
-            gestorAudios.reproducirMusica("menu.wav");
+            gestorAudios.reproducirMusica("creditos.wav");
             break;
 
         case "Juego":
