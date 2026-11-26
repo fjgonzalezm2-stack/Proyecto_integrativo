@@ -68,10 +68,12 @@ public class VentanaPrincipal extends JFrame {
         add(pnlPrincipal);
         configurarTeclas();
         mostrarPantalla("Menu");
-        gestorAudios.reproducirMusica("menu.wav");
     }
     // Metodo para cambiar de pantalla
     public void mostrarPantalla(String nombre) {
+    if ("Juego".equals(pantallaActual) && "Pausa".equals(nombre)) {
+        gestorAudios.pausarMusicaJuego();
+    }
     if ("Confirmacion".equals(nombre)) {
     origenConfirmacion = pantallaActual;
     }
@@ -81,16 +83,12 @@ public class VentanaPrincipal extends JFrame {
     if ("Opciones".equals(nombre)) {
         origenOpciones = pantallaActual;
     }
-    if (("Juego".equals(pantallaActual) || "Pausa".equals(pantallaActual))
-        && !"Juego".equals(nombre) && !"Pausa".equals(nombre)) {
-    gestorAudios.reproducirMusica("menu.wav");
-    }
+    
     pantallaActual = nombre;
     card.show(pnlPrincipal, nombre);
 
     if ("Juego".equals(nombre)) {
     juego.iniciarAnimacion();
-    gestorAudios.detenerMusica();
     } else {
     juego.detenerAnimacion();
     }
@@ -126,6 +124,31 @@ public class VentanaPrincipal extends JFrame {
     } else {
     confirmacion.detenerAnimacion();
     }
+    actualizarMusica(nombre);
+    }
+    private void actualizarMusica(String nombre) {
+    switch (nombre) {
+        case "Menu":
+            gestorAudios.reiniciarMusicaJuego();
+            gestorAudios.reproducirMusica("menu.wav");
+            break;
+        case "Creditos":
+            gestorAudios.reproducirMusica("menu.wav");
+            break;
+
+        case "Juego":
+            gestorAudios.reanudarMusicaJuego();
+            gestorAudios.reproducirMusica("nivel1.wav");
+            break;
+
+        case "Pausa":
+            gestorAudios.reproducirMusica("pausa.wav");
+            break;
+
+        case "Derrota":
+            gestorAudios.reproducirMusica("gameOver.wav");
+            break;
+        }
     }
     public GestorAudios getGestorAudios() {
     return gestorAudios;

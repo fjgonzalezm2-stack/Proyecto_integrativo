@@ -17,7 +17,7 @@ import javax.swing.JSlider;
 
 import juego.fondo.JuegoFondo;
 public class PanelOpciones extends JPanel {
-    private int volumenAnterior = 50;
+    private int volumenAnterior = 25;
     private JuegoFondo fondoOpciones;
     public PanelOpciones(VentanaPrincipal ventana) {
         setLayout(new BorderLayout());
@@ -35,12 +35,12 @@ public class PanelOpciones extends JPanel {
         gbc.gridy = 0;
         fondoOpciones.add(lblOpciones, gbc);
         // Porcentaje de volumen
-        JLabel lblVolumen = new JLabel("Volumen: 50%");
+        JLabel lblVolumen = new JLabel("Volumen: 25%");
         lblVolumen.setForeground(Color.GREEN);
         gbc.gridy = 1;
         fondoOpciones.add(lblVolumen, gbc);
         // Barra de volumen
-        JSlider sliderVolumen = new JSlider(0, 100, 50);
+        JSlider sliderVolumen = new JSlider(0, 100, 25);
         sliderVolumen.setOpaque(false);
         sliderVolumen.setForeground(Color.GREEN);
         sliderVolumen.setMajorTickSpacing(25);
