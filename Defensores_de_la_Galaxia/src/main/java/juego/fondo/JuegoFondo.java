@@ -1,4 +1,6 @@
+
 package juego.fondo;
+
 import java.awt.Color;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
@@ -18,11 +20,13 @@ public class JuegoFondo extends JPanel {
     private final Timer timer;
 
     public JuegoFondo() {
+
         for (int i = 0; i < 100; i++) {
             estrellasX[i] = random.nextInt(800);
             estrellasY[i] = random.nextInt(600);
             estrellasVelocidad[i] = random.nextInt(3) + 1;
         }
+
         timer = new Timer(16, e -> {
             actualizarFondo();
             repaint();
@@ -62,29 +66,61 @@ public class JuegoFondo extends JPanel {
     }
 
     public void actualizarFondo() {
+        actualizarFondo(800, 600);
+    }
+
+    public void actualizarFondo(int ancho, int alto) {
+
         for (int i = 0; i < 100; i++) {
             estrellasY[i] += estrellasVelocidad[i];
 
-            if (estrellasY[i] > getHeight()) {
+            if (estrellasY[i] > alto) {
                 estrellasY[i] = 0;
-                int ancho = getWidth() > 0 ? getWidth() : 800;
                 estrellasX[i] = random.nextInt(ancho);
             }
         }
     }
 
+    public void dibujarFondo(Graphics2D g2d, int ancho, int alto) {
+
+        g2d.setColor(Color.BLACK);
+        g2d.fillRect(0, 0, ancho, alto);
+
+        g2d.setColor(Color.WHITE);
+
+        for (int i = 0; i < 100; i++) {
+            int tamaño = estrellasVelocidad[i];
+
+            g2d.fillRect(
+                estrellasX[i],
+                estrellasY[i],
+                tamaño,
+                tamaño
+            );
+        }
+    }
+
     @Override
     protected void paintComponent(Graphics g) {
+
         super.paintComponent(g);
+
         Graphics2D g2d = (Graphics2D) g;
 
         g2d.setColor(Color.BLACK);
         g2d.fillRect(0, 0, getWidth(), getHeight());
 
         g2d.setColor(Color.WHITE);
+
         for (int i = 0; i < 100; i++) {
             int tamaño = estrellasVelocidad[i];
-            g2d.fillRect(estrellasX[i], estrellasY[i], tamaño, tamaño);
+
+            g2d.fillRect(
+                estrellasX[i],
+                estrellasY[i],
+                tamaño,
+                tamaño
+            );
         }
     }
 }

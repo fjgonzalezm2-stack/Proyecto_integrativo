@@ -29,7 +29,13 @@ public class EnemigoTirador extends Enemigo {
 
     @Override
     public void actualizar() {
+
+        if (tocaBorde()) {
+            invertirDireccion();
+        }
+
         moverYAnimar();
+
         if (contadorDisparo > 0) {
             contadorDisparo--;
         }

@@ -3,6 +3,13 @@
     "configurations": [
         {
             "type": "java",
+            "name": "PruebaJuego",
+            "request": "launch",
+            "mainClass": "juego.PruebaJuego",
+            "projectName": "defensores-de-la-galaxia"
+        },
+        {
+            "type": "java",
             "name": "Pantallas",
             "request": "launch",
             "mainClass": "juego.pruebajuego.Pantallas",

@@ -22,7 +22,7 @@ public class PanelHud extends JPanel {
         lblJugador = new JLabel("Jugador: ");
         lblVidas = new JLabel("Vidas: 3");
         lblPuntaje = new JLabel("Puntos: 0");
-        lblNivel = new JLabel("Nivel: 1/3");
+        lblNivel = new JLabel("Nivel: 1/4");
 
         // Estilo de los indicadores
         JLabel[] indicadores = {lblJugador, lblVidas, lblPuntaje, lblNivel};
@@ -49,7 +49,7 @@ public class PanelHud extends JPanel {
     }
 
     public void actualizarNivel(int nivel) {
-        lblNivel.setText("Nivel: " + nivel + "/3");
+        lblNivel.setText("Nivel: " + nivel + "/4");
     }
     
 }

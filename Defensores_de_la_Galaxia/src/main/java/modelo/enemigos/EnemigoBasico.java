@@ -25,6 +25,11 @@ public class EnemigoBasico extends Enemigo {
 
     @Override
     public void actualizar() {
+
+        if (tocaBorde()) {
+            invertirDireccion();
+        }
+
         moverYAnimar();
     }
 

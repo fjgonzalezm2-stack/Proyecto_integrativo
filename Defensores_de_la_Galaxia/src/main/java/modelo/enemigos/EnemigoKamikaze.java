@@ -18,7 +18,7 @@ public class EnemigoKamikaze extends Enemigo {
     private double probabilidadAtaque;
 
     public EnemigoKamikaze(double x, double y, Jugador objetivo) {
-        this(x, y, objetivo, 0.001);
+        this(x, y, objetivo, 0.01);
     }
 
     public EnemigoKamikaze(double x, double y, Jugador objetivo, double probabilidadAtaque) {
@@ -29,10 +29,21 @@ public class EnemigoKamikaze extends Enemigo {
 
     @Override
     public void actualizar() {
-        if (!atacando && objetivo != null && Math.random() < probabilidadAtaque) {
-            atacando = true;
-            setEstrategiaMovimiento(EstrategiaMovimiento.persecucion(objetivo));
+
+        // Antes de atacar, se mantiene dentro de la pantalla.
+        if (!atacando) {
+
+            if (tocaBorde()) {
+                invertirDireccion();
+            }
+
+            // Comienza el ataque contra el jugador.
+            if (objetivo != null && Math.random() < probabilidadAtaque) {
+                atacando = true;
+                setEstrategiaMovimiento(EstrategiaMovimiento.persecucion(objetivo));
+            }
         }
+
         moverYAnimar();
     }
 

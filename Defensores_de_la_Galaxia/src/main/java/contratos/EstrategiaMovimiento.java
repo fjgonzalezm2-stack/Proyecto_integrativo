@@ -26,12 +26,22 @@ public interface EstrategiaMovimiento {
 
     static EstrategiaMovimiento persecucion(Jugador j) {
         return e -> {
-            if (e.getX() < j.getX()) {
-                e.setX(e.getX() + 2);
-            } else if (e.getX() > j.getX()) {
-                e.setX(e.getX() - 2);
+
+            // Centrar el kamikaze respecto al jugador.
+            double objetivoX = j.getX() + (j.getAncho() - e.getAncho()) / 2.0;
+
+            if (e.getX() < objetivoX) {
+                e.setX(Math.min(e.getX() + 2, objetivoX));
+            } else if (e.getX() > objetivoX) {
+                e.setX(Math.max(e.getX() - 2, objetivoX));
             }
-            e.setY(e.getY() + 3);
+
+            // Acercarse hasta entrar ligeramente en el área del jugador.
+            double limiteY = j.getY() - e.getAlto() + 5;
+
+            if (e.getY() < limiteY) {
+                e.setY(Math.min(e.getY() + 3, limiteY));
+            }
         };
     }
 }

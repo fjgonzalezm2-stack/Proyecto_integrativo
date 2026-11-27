@@ -3,7 +3,6 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
 package juego.ui;
-import java.awt.BorderLayout;
 import java.awt.CardLayout;
 import java.awt.event.ActionEvent;
 
@@ -50,8 +49,6 @@ public class VentanaPrincipal extends JFrame {
         PantallaVictoria victoria = new PantallaVictoria(this);
         PantallaVictoriaFinal victoriaFinal = new PantallaVictoriaFinal(this);
         // Pantalla del juego con fondo animado
-        JPanel pnlJuego = new JPanel(new BorderLayout());
-
         juego = new PanelJuego(this);
         
         // Registramos las pantallas
