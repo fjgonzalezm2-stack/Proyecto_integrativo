@@ -70,11 +70,6 @@ public class Partida {
             detectarColisionJugadorEnemigos();
         // Eliminar enemigos destruidos
         enemigos.removeIf(enemigo -> !enemigo.isActiva());
-        // Comprobar si todos los enemigos fueron eliminados
-        if (enemigos.isEmpty() && gestorNiveles.getNivelActual() < 4) {
-            siguienteNivel();
-        }
-
         // Eliminar proyectiles inactivos
         proyectiles.removeIf(proyectil -> !proyectil.isActiva());
 
@@ -175,6 +170,9 @@ public class Partida {
 
     public boolean isPartidaTerminada() {
         return partidaTerminada;
+    }
+    public boolean isNivelCompletado() {
+    return enemigos.isEmpty() && !jugador.sinVidas();
     }
     public int getNivelActual() {
     return gestorNiveles.getNivelActual();

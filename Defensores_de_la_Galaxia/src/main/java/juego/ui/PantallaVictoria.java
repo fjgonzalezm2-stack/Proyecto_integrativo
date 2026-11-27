@@ -38,12 +38,12 @@ public class PantallaVictoria extends JPanel {
         // Eventos de los botones
         btnSiguienteNivel.addActionListener(e -> {
             // Pendiente implementar siguiente nivel
-            ventana.mostrarPantalla("Juego");
+            ventana.iniciarSiguienteNivel();
         });
 
         btnJugarDeNuevo.addActionListener(e -> {
             // Pendiente implementar reinicio del nivel
-            ventana.mostrarPantalla("Juego");
+            ventana.iniciarNuevaPartida();
         });
 
         btnMenu.addActionListener(e -> {

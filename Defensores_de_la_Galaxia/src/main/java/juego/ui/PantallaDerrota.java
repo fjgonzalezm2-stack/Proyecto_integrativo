@@ -42,7 +42,7 @@ public class PantallaDerrota extends JPanel {
 
         // Eventos de los botones
         btnReintentar.addActionListener(e -> {
-            ventana.mostrarPantalla("Juego");
+            ventana.iniciarNuevaPartida();
         });
 
         btnMenu.addActionListener(e -> {

@@ -135,7 +135,7 @@ public class VentanaPrincipal extends JFrame {
 
         case "Juego":
             gestorAudios.reanudarMusicaJuego();
-            gestorAudios.reproducirMusica("nivel1.wav");
+            reproducirMusicaNivel();
             break;
 
         case "Pausa":
@@ -147,6 +147,21 @@ public class VentanaPrincipal extends JFrame {
             break;
         }
     }
+    private void reproducirMusicaNivel() {
+    switch (juego.getNivelActual()) {
+        case 1:
+            gestorAudios.reproducirMusica("nivel1.wav");
+            break;
+
+        case 2:
+            gestorAudios.reproducirMusica("nivel2.wav");
+            break;
+
+        case 3:
+            gestorAudios.reproducirMusica("jefe.wav");
+            break;
+    }
+}
     public GestorAudios getGestorAudios() {
     return gestorAudios;
     }
@@ -172,8 +187,16 @@ public class VentanaPrincipal extends JFrame {
         dispose();
         System.exit(0);
     }
-private void configurarTeclas() {
-
+    public void iniciarNuevaPartida() {
+    juego.reiniciarPartida();
+    gestorAudios.reiniciarMusicaJuego();
+    mostrarPantalla("Juego");
+    }
+    public void iniciarSiguienteNivel() {
+    juego.avanzarNivel();
+    mostrarPantalla("Juego");
+    }
+    private void configurarTeclas() {
     // Tecla P: pausar y continuar
     pnlPrincipal.getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW)
             .put(KeyStroke.getKeyStroke("released P"), "pausar");

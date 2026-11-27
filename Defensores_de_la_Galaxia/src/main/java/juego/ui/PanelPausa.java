@@ -66,6 +66,10 @@ public class PanelPausa extends JPanel {
         btnControles.addActionListener(e->{
             ventana.mostrarPantalla("Controles");
         });
+        // boton reiniciar
+        btnReiniciar.addActionListener(e->{
+            ventana.iniciarNuevaPartida();
+        });
         // Boton volver al menu
         btnVolver.addActionListener(e -> {
             ventana.mostrarPantalla("Confirmacion");

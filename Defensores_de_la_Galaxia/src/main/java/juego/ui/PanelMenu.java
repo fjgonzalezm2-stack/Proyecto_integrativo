@@ -59,7 +59,7 @@ public class PanelMenu extends JPanel {
         fondoMenu.add(pnlBotones, BorderLayout.CENTER);
         // EVENTOS
         btnInicio.addActionListener(e -> {
-            ventana.mostrarPantalla("Juego");
+            ventana.iniciarNuevaPartida();
         });
         btnOpciones.addActionListener(e -> {
             ventana.mostrarPantalla("Opciones");

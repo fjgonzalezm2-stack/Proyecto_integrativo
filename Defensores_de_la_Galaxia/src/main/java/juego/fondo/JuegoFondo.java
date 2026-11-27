@@ -65,8 +65,15 @@ public class JuegoFondo extends JPanel {
         timer.stop();
     }
 
-    public void actualizarFondo() {
-        actualizarFondo(800, 600);
+   public void actualizarFondo() {
+    int ancho = getWidth();
+    int alto = getHeight();
+
+    if (ancho <= 0 || alto <= 0) {
+        return;
+    }
+
+    actualizarFondo(ancho, alto);
     }
 
     public void actualizarFondo(int ancho, int alto) {

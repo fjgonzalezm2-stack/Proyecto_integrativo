@@ -1,19 +1,17 @@
 package logica;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.awt.Color;
 import java.awt.Graphics2D;
-
+import java.util.ArrayList;
+import java.util.List;
 
 import juego.pruebajuego.TipoSprite;
+import modelo.Jugador;
 import modelo.Proyectil;
 import modelo.ProyectilEnemigo;
-import modelo.Jugador;
 import modelo.enemigos.Enemigo;
 import modelo.enemigos.EnemigoBasico;
 import modelo.enemigos.EnemigoTirador;
-import modelo.enemigos.EnemigoKamikaze;
 
 public class GestorNiveles {
 
@@ -41,17 +39,9 @@ public class GestorNiveles {
                 break;
 
             case 3:
-                enemigos.add(new EnemigoBasico(150, 80));
-                enemigos.add(new EnemigoBasico(350, 80));
-                enemigos.add(new EnemigoTirador(250, 150));
-                enemigos.add(new EnemigoKamikaze(450, 100, jugador));
-                break;
+                enemigos.add(new Enemigo(336, 60, 128, 500, 15, 2, TipoSprite.EN_JEFE) {
 
-            case 4:
-                
-    enemigos.add(new Enemigo(336, 60, 128, 500, 15, 2, TipoSprite.EN_JEFE) {
-
-        private int contadorDisparo = 0;
+                private int contadorDisparo = 0;
         @Override
         public void actualizar() {
 
@@ -104,7 +94,7 @@ public class GestorNiveles {
     }
 
     public boolean hayMasNiveles() {
-        return nivelActual < 4;
+        return nivelActual < 3;
     }
 
     public void siguienteNivel() {

@@ -37,7 +37,7 @@ public class PantallaVictoriaFinal extends JPanel {
         // Eventos de los botones
         btnJugarDeNuevo.addActionListener(e -> {
             // Pendiente reiniciar el juego desde el primer nivel
-            ventana.mostrarPantalla("Juego");
+            ventana.iniciarNuevaPartida();
         });
 
         btnMenu.addActionListener(e -> {
