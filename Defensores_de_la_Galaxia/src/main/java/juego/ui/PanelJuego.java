@@ -160,7 +160,7 @@ public class PanelJuego extends JPanel {
             partida.siguienteNivel();
 
             hud.actualizarNivel(partida.getNivelActual());
-        fondoJuego.repaint();
+            fondoJuego.repaint();
         }
         public void detenerAnimacion() {
             fondoJuego.detenerAnimacion();
@@ -171,5 +171,11 @@ public class PanelJuego extends JPanel {
         }
         public int getNivelActual() {
             return partida.getNivelActual();
+        }
+        public int getPuntuacion() {
+            return partida.getPuntuacion();
+        }
+        public void actualizarNombreJugador(String nombre) {
+            hud.actualizarJugador(nombre);
         }
 }

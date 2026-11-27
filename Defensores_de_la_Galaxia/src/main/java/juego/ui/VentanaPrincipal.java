@@ -13,6 +13,7 @@ import javax.swing.JPanel;
 import javax.swing.KeyStroke;
 
 import juego.audio.GestorAudios;
+import logica.GestorPuntuaciones;
 
 public class VentanaPrincipal extends JFrame {
     private CardLayout card;
@@ -24,6 +25,11 @@ public class VentanaPrincipal extends JFrame {
     private PanelControles controles;
     private PanelJuego juego;
     private PanelConfirmacion confirmacion;
+    private PanelNombreJugador panelNombre;
+    private PanelPuntuaciones panelPuntuaciones;
+    private GestorPuntuaciones gestorPuntuaciones = new GestorPuntuaciones();
+    private boolean partidaActiva = false;
+    private String nombreJugador = "";
     private String origenConfirmacion = "Juego";
     private String origenControles = "Menu";
     private String pantallaActual = "Menu";
@@ -45,6 +51,8 @@ public class VentanaPrincipal extends JFrame {
         creditos= new PanelCreditos(this);
         controles= new PanelControles(this);
         confirmacion = new PanelConfirmacion(this);
+        panelNombre = new PanelNombreJugador(this);
+        panelPuntuaciones = new PanelPuntuaciones(this);
         PantallaDerrota derrota = new PantallaDerrota(this);
         PantallaVictoria victoria = new PantallaVictoria(this);
         PantallaVictoriaFinal victoriaFinal = new PantallaVictoriaFinal(this);
@@ -54,7 +62,9 @@ public class VentanaPrincipal extends JFrame {
         // Registramos las pantallas
         pnlPrincipal.add(menu, "Menu");
         pnlPrincipal.add(opciones, "Opciones");
+        pnlPrincipal.add(panelNombre, "NombreJugador");
         pnlPrincipal.add(pausa, "Pausa");
+        pnlPrincipal.add(panelPuntuaciones, "Puntuaciones");
         pnlPrincipal.add(creditos,"Creditos");
         pnlPrincipal.add(controles,"Controles");
         pnlPrincipal.add(confirmacion, "Confirmacion");
@@ -68,6 +78,16 @@ public class VentanaPrincipal extends JFrame {
     }
     // Metodo para cambiar de pantalla
     public void mostrarPantalla(String nombre) {
+    if ("Derrota".equals(nombre) || "VictoriaFinal".equals(nombre)) {
+        guardarPuntuacion();
+    }
+
+    if ("Menu".equals(nombre)) {
+        guardarPuntuacion();
+        nombreJugador = "";
+        juego.actualizarNombreJugador("");
+        panelNombre.limpiarNombre();
+    }    
     if ("Juego".equals(pantallaActual) && "Pausa".equals(nombre)) {
         gestorAudios.pausarMusicaJuego();
     }
@@ -95,11 +115,25 @@ public class VentanaPrincipal extends JFrame {
     } else {
         menu.detenerAnimacion();
     }
+    if ("Puntuaciones".equals(nombre)) {
+        panelPuntuaciones.actualizarPuntuaciones(
+        gestorPuntuaciones.getPuntuaciones()
+    );
+        panelPuntuaciones.iniciarAnimacion();
+    } else {
+        panelPuntuaciones.detenerAnimacion();
+    }
 
     if ("Opciones".equals(nombre)) {
         opciones.iniciarAnimacion();
     } else {
         opciones.detenerAnimacion();
+    }
+    if ("NombreJugador".equals(nombre)) {
+        panelNombre.limpiarNombre();
+        panelNombre.iniciarAnimacion();
+    } else {
+        panelNombre.detenerAnimacion();
     }
     if ("Pausa".equals(nombre)) {
         pausa.iniciarAnimacion();
@@ -163,16 +197,16 @@ public class VentanaPrincipal extends JFrame {
     }
 }
     public GestorAudios getGestorAudios() {
-    return gestorAudios;
+        return gestorAudios;
     }
     public void volverDesdeOpciones() {
         mostrarPantalla(origenOpciones);
     } 
     public void volverDesdeControles() {
-    mostrarPantalla(origenControles);
+        mostrarPantalla(origenControles);
     }
     public void cancelarConfirmacion() {
-    mostrarPantalla(origenConfirmacion);
+        mostrarPantalla(origenConfirmacion);
     }
     public void salirJuego() {
         gestorAudios.detenerMusica();
@@ -188,13 +222,37 @@ public class VentanaPrincipal extends JFrame {
         System.exit(0);
     }
     public void iniciarNuevaPartida() {
-    juego.reiniciarPartida();
-    gestorAudios.reiniciarMusicaJuego();
-    mostrarPantalla("Juego");
+        guardarPuntuacion();
+
+        juego.reiniciarPartida();
+        juego.actualizarNombreJugador(nombreJugador);
+
+        partidaActiva = true;
+
+        gestorAudios.reiniciarMusicaJuego();
+        mostrarPantalla("Juego");
     }
     public void iniciarSiguienteNivel() {
-    juego.avanzarNivel();
-    mostrarPantalla("Juego");
+        juego.avanzarNivel();
+        mostrarPantalla("Juego");
+    }
+    public void iniciarNuevaPartida(String nombre) {
+        guardarPuntuacion();
+        nombreJugador = nombre;
+        iniciarNuevaPartida();
+    }
+    public void guardarPuntuacion() {
+
+    if (partidaActiva && !nombreJugador.isEmpty()) {
+
+        gestorPuntuaciones.registrarPuntuacion(
+            nombreJugador,
+            juego.getPuntuacion(),
+            juego.getNivelActual()
+        );
+
+        partidaActiva = false;
+        }
     }
     private void configurarTeclas() {
     // Tecla P: pausar y continuar

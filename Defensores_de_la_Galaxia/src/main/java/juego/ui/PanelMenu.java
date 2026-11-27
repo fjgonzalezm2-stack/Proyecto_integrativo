@@ -42,12 +42,12 @@ public class PanelMenu extends JPanel {
         gbc.fill = GridBagConstraints.HORIZONTAL;
         gbc.insets = new Insets(30, 0, 5, 0);
         JButton btnInicio = new JButton("Iniciar");
-        JButton btnRecord = new JButton("Puntuaciones");
+        JButton btnPuntuaciones = new JButton("Puntuaciones");
         JButton btnOpciones = new JButton("Opciones");
         JButton btnCreditos= new JButton("Creditos");
         JButton btnControles= new JButton("Controles");
         JButton btnSalir = new JButton("Salir");
-        JButton[] botones = {btnInicio, btnRecord, btnOpciones,btnCreditos,btnControles, btnSalir};
+        JButton[] botones = {btnInicio, btnPuntuaciones, btnOpciones,btnCreditos,btnControles, btnSalir};
         for (int i = 0; i < botones.length; i++) {
             gbc.gridy = i;
             botones[i].setPreferredSize(new Dimension(150, 30));
@@ -59,7 +59,7 @@ public class PanelMenu extends JPanel {
         fondoMenu.add(pnlBotones, BorderLayout.CENTER);
         // EVENTOS
         btnInicio.addActionListener(e -> {
-            ventana.iniciarNuevaPartida();
+            ventana.mostrarPantalla("NombreJugador");
         });
         btnOpciones.addActionListener(e -> {
             ventana.mostrarPantalla("Opciones");
@@ -73,7 +73,10 @@ public class PanelMenu extends JPanel {
         btnSalir.addActionListener(e -> {
             ventana.salirJuego();
         });
-        // Puntuaciones se implementara despues
+        btnPuntuaciones.addActionListener(e ->{
+            ventana.mostrarPantalla("Puntuaciones");
+        });
+
         } 
         public void iniciarAnimacion() {
             fondoMenu.iniciarAnimacion();
