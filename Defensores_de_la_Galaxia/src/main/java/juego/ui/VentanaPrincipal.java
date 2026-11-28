@@ -27,6 +27,7 @@ public class VentanaPrincipal extends JFrame {
     private PanelConfirmacion confirmacion;
     private PanelNombreJugador panelNombre;
     private PanelPuntuaciones panelPuntuaciones;
+    private PanelCodigos codigos;
     private GestorPuntuaciones gestorPuntuaciones = new GestorPuntuaciones();
     private boolean partidaActiva = false;
     private String nombreJugador = "";
@@ -50,6 +51,7 @@ public class VentanaPrincipal extends JFrame {
         pausa = new PanelPausa(this);
         creditos= new PanelCreditos(this);
         controles= new PanelControles(this);
+        codigos = new PanelCodigos(this);
         confirmacion = new PanelConfirmacion(this);
         panelNombre = new PanelNombreJugador(this);
         panelPuntuaciones = new PanelPuntuaciones(this);
@@ -67,6 +69,7 @@ public class VentanaPrincipal extends JFrame {
         pnlPrincipal.add(panelPuntuaciones, "Puntuaciones");
         pnlPrincipal.add(creditos,"Creditos");
         pnlPrincipal.add(controles,"Controles");
+        pnlPrincipal.add(codigos, "Codigos");
         pnlPrincipal.add(confirmacion, "Confirmacion");
         pnlPrincipal.add(juego, "Juego");
         pnlPrincipal.add(derrota, "Derrota");
@@ -92,7 +95,7 @@ public class VentanaPrincipal extends JFrame {
         gestorAudios.pausarMusicaJuego();
     }
     if ("Confirmacion".equals(nombre)) {
-    origenConfirmacion = pantallaActual;
+        origenConfirmacion = pantallaActual;
     }
     if ("Controles".equals(nombre)) {
         origenControles = pantallaActual;
@@ -151,18 +154,31 @@ public class VentanaPrincipal extends JFrame {
         controles.detenerAnimacion();
     }
     if ("Confirmacion".equals(nombre)) {
-    confirmacion.iniciarAnimacion();
+        confirmacion.iniciarAnimacion();
     } else {
-    confirmacion.detenerAnimacion();
+        confirmacion.detenerAnimacion();
     }
-    actualizarMusica(nombre);
+    if ("Codigos".equals(nombre)) {
+        codigos.limpiarCampos();
+        codigos.iniciarAnimacion();
+    } else {
+            codigos.detenerAnimacion();
+    }
+        actualizarMusica(nombre);
     }
     private void actualizarMusica(String nombre) {
+
     switch (nombre) {
+
         case "Menu":
             gestorAudios.reiniciarMusicaJuego();
             gestorAudios.reproducirMusica("menu.wav");
             break;
+
+        case "Codigos":
+            // Mantener la musica del menu
+            break;
+
         case "Creditos":
             gestorAudios.reproducirMusica("creditos.wav");
             break;
@@ -218,6 +234,7 @@ public class VentanaPrincipal extends JFrame {
         creditos.detenerAnimacion();
         controles.detenerAnimacion();
         confirmacion.detenerAnimacion();
+        codigos.detenerAnimacion();
         dispose();
         System.exit(0);
     }
@@ -240,6 +257,21 @@ public class VentanaPrincipal extends JFrame {
         guardarPuntuacion();
         nombreJugador = nombre;
         iniciarNuevaPartida();
+    }
+    public void iniciarPartidaConCodigo(int nivel) {
+
+        guardarPuntuacion();
+
+        nombreJugador = "Modo prueba";
+
+        juego.reiniciarPartida(nivel);
+        juego.actualizarNombreJugador(nombreJugador);
+
+        partidaActiva = false;
+
+        gestorAudios.reiniciarMusicaJuego();
+
+        mostrarPantalla("Juego");
     }
     public void guardarPuntuacion() {
 

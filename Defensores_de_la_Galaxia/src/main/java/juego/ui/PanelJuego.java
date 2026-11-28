@@ -130,6 +130,19 @@ public class PanelJuego extends JPanel {
 
         fondoJuego.repaint();
     }
+    public void reiniciarPartida(int nivel) {
+
+        detenerAnimacion();
+
+        partida = new Partida();
+        partida.iniciarPartida(nivel);
+
+        hud.actualizarVidas(partida.getJugador().getVidas());
+        hud.actualizarPuntaje(partida.getPuntuacion());
+        hud.actualizarNivel(partida.getNivelActual());
+
+        fondoJuego.repaint();
+    }
         private void configurarControles() {
 
         registrarTecla("pressed LEFT", () -> izquierda = true);

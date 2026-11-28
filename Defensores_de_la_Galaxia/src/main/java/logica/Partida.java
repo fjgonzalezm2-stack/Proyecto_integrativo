@@ -32,8 +32,11 @@ public class Partida {
         puntuacion = 0;
         partidaTerminada = false;
     }
-
     public void iniciarPartida() {
+        cargarNivel();
+    }
+    public void iniciarPartida(int nivel) {
+        gestorNiveles.setNivelActual(nivel);
         cargarNivel();
     }
 

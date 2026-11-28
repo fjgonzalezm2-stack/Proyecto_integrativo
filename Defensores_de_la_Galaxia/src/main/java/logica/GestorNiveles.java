@@ -247,6 +247,12 @@ public class GestorNiveles {
     public boolean hayMasNiveles() {
         return nivelActual < 3;
     }
+    public void setNivelActual(int nivel) {
+
+        if (nivel >= 1 && nivel <= 3) {
+        this.nivelActual = nivel;
+        }
+    }
 
     public void siguienteNivel() {
         if (hayMasNiveles()) {
