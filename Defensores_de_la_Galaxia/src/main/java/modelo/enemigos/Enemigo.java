@@ -20,6 +20,7 @@ public abstract class Enemigo extends EntidadJuego implements Disparador, Puntua
     private EstrategiaMovimiento estrategiaMovimiento;
     private double velocidad;
     private int direccion = 1;
+    private int columna = -1;
     private int ciclos;
     private AnimacionSprite sprite;
 
@@ -75,7 +76,11 @@ public abstract class Enemigo extends EntidadJuego implements Disparador, Puntua
             g.fillRect((int) getX(), (int) getY(), getAncho(), getAlto());
         }
     }
-
+    public void setVelocidad(double velocidad) {
+        if (velocidad > 0) {
+            this.velocidad = velocidad;
+        }
+    }
     public boolean tocaBorde() {
         return (direccion > 0 && getX() + getAncho() >= ANCHO_JUEGO) || (direccion < 0 && getX() <= 0);
     }
@@ -104,6 +109,13 @@ public abstract class Enemigo extends EntidadJuego implements Disparador, Puntua
 
     public int getResistencia() {
         return resistencia;
+    }
+    public int getColumna() {
+        return columna;
+    }
+
+    public void setColumna(int columna) {
+        this.columna = columna;
     }
 
     public double getVelocidad() {

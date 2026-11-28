@@ -103,7 +103,7 @@ public class PanelJuego extends JPanel {
         fondoJuego.repaint();
 
         // Comprobar derrota
-        if (partida.getJugador().sinVidas()) {
+        if (partida.getJugador().sinVidas()|| partida.isDerrotaPorInvasion()) {
             detenerAnimacion();
             ventana.mostrarPantalla("Derrota");
         // Comprobar victoria

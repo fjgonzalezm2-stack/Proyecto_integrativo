@@ -5,6 +5,7 @@ import java.awt.Graphics2D;
 import java.util.ArrayList;
 import java.util.List;
 
+import contratos.EstrategiaMovimiento;
 import juego.pruebajuego.TipoSprite;
 import modelo.Jugador;
 import modelo.Proyectil;
@@ -23,63 +24,214 @@ public class GestorNiveles {
 
     public List<Enemigo> cargarNivel(Jugador jugador) {
 
-        List<Enemigo> enemigos = new ArrayList<>();
+    List<Enemigo> enemigos = new ArrayList<>();
 
         switch (nivelActual) {
 
             case 1:
-                enemigos.add(new EnemigoBasico(150, 80));
-                enemigos.add(new EnemigoBasico(350, 80));
+
+                for (int fila = 0; fila < 3; fila++) {
+
+                    for (int columna = 0; columna < 6; columna++) {
+
+                        double x = 150 + columna * 80;
+                        double y = 40 + fila * 75;
+
+                        if (fila == 0) {
+
+                            EnemigoTirador tirador =
+                                new EnemigoTirador(x, y, 300);
+
+                            tirador.setEstrategiaMovimiento(
+                                EstrategiaMovimiento.horizontal()
+                            );
+
+                            tirador.setColumna(columna);
+                            enemigos.add(tirador);
+
+                        } else {
+
+                            EnemigoBasico basico =
+                                new EnemigoBasico(x, y, 0.0008);
+
+                            basico.setColumna(columna);
+                            enemigos.add(basico);
+                        }
+                    }
+                }
+
                 break;
 
             case 2:
-                enemigos.add(new EnemigoBasico(150, 80));
-                enemigos.add(new EnemigoBasico(350, 80));
-                enemigos.add(new EnemigoTirador(250, 150));
+
+                for (int fila = 0; fila < 3; fila++) {
+
+                    for (int columna = 0; columna < 8; columna++) {
+
+                        double x = 50 + columna * 80;
+                        double y = 40 + fila * 75;
+
+                        if (fila == 0) {
+
+                            EnemigoTirador tirador =
+                                new EnemigoTirador(x, y, 220);
+
+                            tirador.setEstrategiaMovimiento(
+                                EstrategiaMovimiento.horizontal()
+                            );
+
+                            tirador.setColumna(columna);
+                            enemigos.add(tirador);
+
+                        } else {
+
+                            EnemigoBasico basico =
+                                new EnemigoBasico(x, y, 0.0012);
+
+                            basico.setColumna(columna);
+                            enemigos.add(basico);
+                        }
+                    }
+                }
+
                 break;
 
             case 3:
+
                 enemigos.add(new Enemigo(336, 60, 128, 500, 15, 2, TipoSprite.EN_JEFE) {
+                    private int contadorDisparo = 0;
+                    private int fase = 1;
+                    private int frecuenciaDisparo = 90;
 
-                private int contadorDisparo = 0;
-        @Override
-        public void actualizar() {
+                    // Controlar las fases del jefe final
+                    private void actualizarFase() {
 
-            if (tocaBorde()) {
-                invertirDireccion();
-            }
+                        if (getResistencia() > 10) {
 
-            moverYAnimar();
+                            fase = 1;
+                            setVelocidad(2);
+                            frecuenciaDisparo = 90;
 
-            if (contadorDisparo > 0) {
-                contadorDisparo--;
-            }
-        }
+                        } else if (getResistencia() > 4) {
 
-        @Override
-        public void dibujar(Graphics2D g) {
-            dibujarSprite(g, Color.RED);
-        }
+                            fase = 2;
+                            setVelocidad(3);
+                            frecuenciaDisparo = 60;
 
-        @Override
-        public List<Proyectil> disparar() {
+                        } else {
 
-            List<Proyectil> disparos = new ArrayList<>();
+                            fase = 3;
+                            setVelocidad(4);
+                            frecuenciaDisparo = 35;
+                        }
 
-            if (contadorDisparo == 0) {
+                        if (contadorDisparo > frecuenciaDisparo) {
+                        contadorDisparo = frecuenciaDisparo;
+                        }
+                    }
 
-                disparos.add(new ProyectilEnemigo(
-                        getX() + getAncho() / 2 - 3,
-                        getY() + getAlto(),
-                        7
-                ));
+                    @Override
+                    public void actualizar() {
 
-                contadorDisparo = 90;
-            }
+                        actualizarFase();
 
-            return disparos;
-        }
-    });
+                        if (tocaBorde()) {
+                            invertirDireccion();
+                        }
+
+                        moverYAnimar();
+
+                        if (contadorDisparo > 0) {
+                            contadorDisparo--;
+                        }
+                    }
+
+                    @Override
+                    public void dibujar(Graphics2D g) {
+
+                        dibujarSprite(g, Color.RED);
+
+                        int x = (int) getX();
+                        int y = (int) getY() - 15;
+
+                        int anchoBarra = getAncho();
+                        int altoBarra = 8;
+
+                        double porcentaje = getResistencia() / 15.0;
+
+                        // Fondo de la barra
+                        g.setColor(Color.DARK_GRAY);
+                        g.fillRect(x, y, anchoBarra, altoBarra);
+
+                        // Color segun la resistencia
+                        if (getResistencia() > 10) {
+                            g.setColor(Color.GREEN);
+                        } else if (getResistencia() > 4) {
+                            g.setColor(Color.YELLOW);
+                        } else {
+                            g.setColor(Color.RED);
+                        }
+
+                        // Vida restante
+                        g.fillRect(x, y,
+                            (int) (anchoBarra * porcentaje), altoBarra);
+
+                        // Borde de la barra
+                        g.setColor(Color.WHITE);
+                        g.drawRect(x, y, anchoBarra, altoBarra);
+                    }
+
+                    @Override
+                    public List<Proyectil> disparar() {
+
+                        List<Proyectil> disparos = new ArrayList<>();
+
+                        if (contadorDisparo == 0) {
+
+                            double x = getX() + getAncho() / 2 - 3;
+                            double y = getY() + getAlto();
+
+                            // Fase 1: disparo individual
+                            if (fase == 1) {
+
+                                disparos.add(
+                                    new ProyectilEnemigo(x, y, 7)
+                                );
+
+                            // Fase 2: disparo doble
+                            } else if (fase == 2) {
+
+                                disparos.add(
+                                    new ProyectilEnemigo(x - 30, y, 8)
+                                );
+
+                                disparos.add(
+                                    new ProyectilEnemigo(x + 30, y, 8)
+                                );
+
+                            // Fase 3: disparo triple
+                            } else {
+
+                                disparos.add(
+                                    new ProyectilEnemigo(x - 40, y, 9)
+                                );
+
+                                disparos.add(
+                                    new ProyectilEnemigo(x, y, 9)
+                                );
+
+                                disparos.add(
+                                    new ProyectilEnemigo(x + 40, y, 9)
+                                );
+                            }
+
+                            contadorDisparo = frecuenciaDisparo;
+                        }
+
+                        return disparos;
+                    }
+                });
+
                 break;
 
             default:
@@ -88,7 +240,6 @@ public class GestorNiveles {
 
         return enemigos;
     }
-
     public int getNivelActual() {
         return nivelActual;
     }

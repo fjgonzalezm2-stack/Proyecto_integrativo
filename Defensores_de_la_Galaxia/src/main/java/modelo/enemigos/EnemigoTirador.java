@@ -29,11 +29,6 @@ public class EnemigoTirador extends Enemigo {
 
     @Override
     public void actualizar() {
-
-        if (tocaBorde()) {
-            invertirDireccion();
-        }
-
         moverYAnimar();
 
         if (contadorDisparo > 0) {
@@ -54,5 +49,12 @@ public class EnemigoTirador extends Enemigo {
             contadorDisparo = frecuenciaDisparo;
         }
         return disparos;
+    }
+    public void setFrecuenciaDisparo(int frecuenciaDisparo) {
+        this.frecuenciaDisparo = frecuenciaDisparo;
+
+        if (contadorDisparo > frecuenciaDisparo) {
+            contadorDisparo = frecuenciaDisparo;
+        }
     }
 }

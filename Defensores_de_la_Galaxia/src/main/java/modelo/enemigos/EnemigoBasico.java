@@ -25,12 +25,7 @@ public class EnemigoBasico extends Enemigo {
 
     @Override
     public void actualizar() {
-
-        if (tocaBorde()) {
-            invertirDireccion();
-        }
-
-        moverYAnimar();
+        moverYAnimar();    
     }
 
     @Override
@@ -45,5 +40,8 @@ public class EnemigoBasico extends Enemigo {
             disparos.add(new ProyectilEnemigo(getX() + getAncho() / 2 - 3, getY() + getAlto()));
         }
         return disparos;
+    }
+    public void setProbabilidadDisparo(double probabilidadDisparo) {
+        this.probabilidadDisparo = probabilidadDisparo;
     }
 }

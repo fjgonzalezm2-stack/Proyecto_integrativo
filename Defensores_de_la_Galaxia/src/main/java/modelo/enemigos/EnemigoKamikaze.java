@@ -15,6 +15,9 @@ public class EnemigoKamikaze extends Enemigo {
 
     private Jugador objetivo;
     private boolean atacando;
+    private boolean descendiendo = false;
+    private int columnaAtaque = -1;
+    private double limiteDescenso;
     private double probabilidadAtaque;
 
     public EnemigoKamikaze(double x, double y, Jugador objetivo) {
@@ -26,27 +29,56 @@ public class EnemigoKamikaze extends Enemigo {
         this.objetivo = objetivo;
         this.probabilidadAtaque = probabilidadAtaque;
     }
+    public void iniciarDescenso(double limiteDescenso) {
+
+        this.limiteDescenso = limiteDescenso;
+        descendiendo = true;
+        atacando = false;
+
+        setEstrategiaMovimiento(
+            EstrategiaMovimiento.descenso()
+        );
+    }
 
     @Override
     public void actualizar() {
 
-        // Antes de atacar, se mantiene dentro de la pantalla.
+        if (descendiendo) {
+
+            moverYAnimar();
+
+            if (getY() >= limiteDescenso) {
+
+                descendiendo = false;
+                atacando = true;
+
+                setEstrategiaMovimiento(
+                    EstrategiaMovimiento.persecucion(objetivo)
+                );
+            }
+
+            return;
+        }
+
         if (!atacando) {
 
             if (tocaBorde()) {
                 invertirDireccion();
             }
 
-            // Comienza el ataque contra el jugador.
-            if (objetivo != null && Math.random() < probabilidadAtaque) {
+            if (objetivo != null
+                    && Math.random() < probabilidadAtaque) {
+
                 atacando = true;
-                setEstrategiaMovimiento(EstrategiaMovimiento.persecucion(objetivo));
+
+                setEstrategiaMovimiento(
+                    EstrategiaMovimiento.persecucion(objetivo)
+                );
             }
         }
 
         moverYAnimar();
     }
-
     @Override
     public void dibujar(Graphics2D g) {
         dibujarSprite(g, Color.RED);
@@ -63,6 +95,20 @@ public class EnemigoKamikaze extends Enemigo {
 
     @Override
     public boolean isEnFormacion() {
-        return !atacando;
+        return !atacando && !descendiendo;
+    }
+    public boolean isDescendiendo() {
+        return descendiendo;
+    }
+
+    public void setLimiteDescenso(double limiteDescenso) {
+        this.limiteDescenso = limiteDescenso;
+    }
+    public int getColumnaAtaque() {
+        return columnaAtaque;
+    }
+
+    public void setColumnaAtaque(int columnaAtaque) {
+        this.columnaAtaque = columnaAtaque;
     }
 }
