@@ -1,1 +1,6 @@
-{}
+{
+    "java.import.exclusions": [
+        "**/juego_defensores-de-la-galaxia",
+        "**/juego_defensores-de-la-galaxia/**"
+    ]
+}

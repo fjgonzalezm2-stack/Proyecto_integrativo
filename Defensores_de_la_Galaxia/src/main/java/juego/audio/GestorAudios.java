@@ -9,6 +9,8 @@ import javax.sound.sampled.BooleanControl;
 import javax.sound.sampled.Clip;
 import javax.sound.sampled.FloatControl;
 public class GestorAudios {
+    private final Map<String, Clip> efectos = new HashMap<>();
+    private int volumenEfectos = 70;
     private String musicaActual;
     private long posicionMusicaJuego = 0;
     private String musicaJuegoPausada;
@@ -127,5 +129,79 @@ public class GestorAudios {
         posicionMusicaJuego = 0;
         }
     }   
+    public void reproducirEfecto(String archivo) {
+    try {
+        Clip efecto = efectos.get(archivo);
+
+        if (efecto == null || !efecto.isOpen()) {
+            URL ruta = getClass().getResource("/sonidos/" + archivo);
+
+            if (ruta == null) {
+                System.out.println("No se encontró el efecto: " + archivo);
+                return;
+            }
+
+            try (AudioInputStream audio = AudioSystem.getAudioInputStream(ruta)) {
+                efecto = AudioSystem.getClip();
+                efecto.open(audio);
+                efectos.put(archivo, efecto);
+            }
+        }
+
+        if (efecto.isRunning()) {
+            efecto.stop();
+        }
+
+        efecto.setFramePosition(0);
+        aplicarVolumenEfecto(efecto);
+        efecto.start();
+
+    } catch (Exception e) {
+        e.printStackTrace();
+    }
 }
 
+public void setVolumenEfectos(int volumen) {
+    this.volumenEfectos = Math.max(0, Math.min(100, volumen));
+
+    for (Clip efecto : efectos.values()) {
+        if (efecto.isOpen()) {
+            aplicarVolumenEfecto(efecto);
+        }
+    }
+}
+
+private void aplicarVolumenEfecto(Clip efecto) {
+    if (efecto.isControlSupported(BooleanControl.Type.MUTE)) {
+        BooleanControl silencio = (BooleanControl)
+                efecto.getControl(BooleanControl.Type.MUTE);
+
+        silencio.setValue(volumenEfectos == 0);
+    }
+
+    if (efecto.isControlSupported(FloatControl.Type.MASTER_GAIN)) {
+        FloatControl control = (FloatControl)
+                efecto.getControl(FloatControl.Type.MASTER_GAIN);
+
+        float decibelios = volumenEfectos == 0
+                ? control.getMinimum()
+                : (float) (20 * Math.log10(volumenEfectos / 100.0));
+
+        control.setValue(Math.max(control.getMinimum(),
+                Math.min(control.getMaximum(), decibelios)));
+        }
+    }
+    public void detenerEfectos() {
+    for (Clip efecto : efectos.values()) {
+        efecto.stop();
+        efecto.close();
+        }
+
+        efectos.clear();
+    }
+
+    public void detenerTodo() {
+        detenerMusica();
+        detenerEfectos();
+    }
+}

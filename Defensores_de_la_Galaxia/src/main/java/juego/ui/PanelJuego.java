@@ -16,6 +16,7 @@ import juego.fondo.JuegoFondo;
 import logica.Partida;
 import modelo.Proyectil;
 import modelo.enemigos.Enemigo;
+import juego.audio.GestorAudios;
 
 public class PanelJuego extends JPanel {
 
@@ -26,10 +27,12 @@ public class PanelJuego extends JPanel {
     private boolean izquierda;
     private boolean derecha;
     private boolean disparando;
+    private GestorAudios gestorAudios;
 
     public PanelJuego(VentanaPrincipal ventana) {
         setLayout(new BorderLayout());
         setBackground(Color.BLACK);
+        gestorAudios = new GestorAudios();
 
         // Crear partida
         partida = new Partida();
@@ -102,10 +105,13 @@ public class PanelJuego extends JPanel {
 
         fondoJuego.repaint();
 
-        // Comprobar derrota
-        if (partida.getJugador().sinVidas()|| partida.isDerrotaPorInvasion()) {
-            detenerAnimacion();
-            ventana.mostrarPantalla("Derrota");
+    // Comprobar derrota
+        if (partida.getJugador().sinVidas() || partida.isDerrotaPorInvasion()) {
+        detenerAnimacion();
+
+        gestorAudios.reproducirEfecto("NaveDestruida.wav");
+
+        ventana.mostrarPantalla("Derrota");
         // Comprobar victoria
         } else if (partida.isNivelCompletado()) {
             detenerAnimacion();
