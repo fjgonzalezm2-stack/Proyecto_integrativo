@@ -48,8 +48,19 @@ public class PanelJuego extends JPanel {
 
                 Graphics2D g2d = (Graphics2D) g.create();
 
-                // Adaptar las entidades al tamaño del panel
-                g2d.scale(getWidth() / 800.0, getHeight() / 600.0);
+                // Calcular la escala según el tamaño del panel
+                double escalaX = getWidth() / 800.0;
+                double escalaY = getHeight() / 600.0;
+
+                // Mantener las proporciones originales
+                double escala = Math.min(escalaX, escalaY);
+
+                // Centrar el espacio de juego
+                double desplazamientoX = (getWidth() - 800 * escala) / 2;
+                double desplazamientoY = (getHeight() - 600 * escala) / 2;
+
+                g2d.translate(desplazamientoX, desplazamientoY);
+                g2d.scale(escala, escala);
 
                 // Dibujar jugador
                 partida.getJugador().dibujar(g2d);
@@ -94,7 +105,7 @@ public class PanelJuego extends JPanel {
         // Comprobar derrota
         if (partida.getJugador().sinVidas()) {
             detenerAnimacion();
-        ventana.mostrarPantalla("Derrota");
+            ventana.mostrarPantalla("Derrota");
         // Comprobar victoria
         } else if (partida.isNivelCompletado()) {
             detenerAnimacion();
