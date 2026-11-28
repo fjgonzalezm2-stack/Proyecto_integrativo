@@ -4,43 +4,53 @@
  */
 package juego.ui;
 
-import java.awt.BorderLayout;
 import java.awt.Color;
-import java.awt.FlowLayout;
+import java.awt.Cursor;
+import java.awt.Dimension;
 import java.awt.Font;
+import java.awt.GridBagLayout;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
+import java.awt.font.TextAttribute;
+import java.util.Map;
 
-import javax.swing.BorderFactory;
+import javax.swing.Box;
+import javax.swing.BoxLayout;
 import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.SwingConstants;
-import javax.swing.border.Border;
 
 public class PantallaDerrota extends JPanel {
 
     public PantallaDerrota(VentanaPrincipal ventana) {
 
-        setLayout(new BorderLayout(10, 20));
+        setLayout(new GridBagLayout());
         setBackground(Color.BLACK);
 
-        Border bordeRojo = BorderFactory.createLineBorder(Color.RED, 5);
-        Border margenInterior = BorderFactory.createEmptyBorder(25, 25, 25, 25);
-        setBorder(BorderFactory.createCompoundBorder(bordeRojo, margenInterior));
+        JPanel contenido = new JPanel();
+        contenido.setOpaque(false);
+        contenido.setLayout(new BoxLayout(contenido, BoxLayout.Y_AXIS));
 
-        // Titulo de derrota
-        JLabel lblTitulo = new JLabel("¡HAS PERDIDO!", SwingConstants.CENTER);
-        lblTitulo.setFont(new Font("Arial", Font.BOLD, 28));
+        // Titulo principal
+        JLabel lblTitulo = new JLabel("GAME OVER");
+        lblTitulo.setFont(new Font("Arial", Font.PLAIN, 48)
+            .deriveFont(Map.of(TextAttribute.TRACKING, 0.25f)));
+
         lblTitulo.setForeground(Color.RED);
-        add(lblTitulo, BorderLayout.CENTER);
+        lblTitulo.setAlignmentX(CENTER_ALIGNMENT);
 
-        // Panel para los botones
-        JPanel panelBotones = new JPanel(new FlowLayout(FlowLayout.CENTER, 20, 10));
-        panelBotones.setOpaque(false);
+        // Mensaje de derrota
+        JLabel lblMensaje = new JLabel("Tu misión ha llegado a su fin.");
 
-        JButton btnReintentar = new JButton("Reintentar");
-        JButton btnMenu = new JButton("Regresar al Menú");
+        lblMensaje.setFont(new Font("Arial", Font.PLAIN, 18));
+        lblMensaje.setForeground(Color.WHITE);
+        lblMensaje.setAlignmentX(CENTER_ALIGNMENT);
 
-        // Eventos de los botones
+        // Botones
+        JButton btnReintentar = crearBoton("REINTENTAR");
+        JButton btnMenu = crearBoton("REGRESAR AL MENÚ");
+
         btnReintentar.addActionListener(e -> {
             ventana.iniciarNuevaPartida();
         });
@@ -49,8 +59,48 @@ public class PantallaDerrota extends JPanel {
             ventana.mostrarPantalla("Menu");
         });
 
-        panelBotones.add(btnReintentar);
-        panelBotones.add(btnMenu);
-        add(panelBotones, BorderLayout.SOUTH);
+        // Distribucion de los componentes
+        contenido.add(lblTitulo);
+        contenido.add(Box.createVerticalStrut(25));
+        contenido.add(lblMensaje);
+        contenido.add(Box.createVerticalStrut(65));
+        contenido.add(btnReintentar);
+        contenido.add(Box.createVerticalStrut(10));
+        contenido.add(btnMenu);
+
+        add(contenido);
+    }
+
+    private JButton crearBoton(String texto) {
+
+        JButton boton = new JButton(texto);
+
+        boton.setFont(new Font("Arial", Font.PLAIN, 16));
+        boton.setForeground(Color.WHITE);
+        boton.setContentAreaFilled(false);
+        boton.setBorderPainted(false);
+        boton.setFocusPainted(false);
+        boton.setAlignmentX(CENTER_ALIGNMENT);
+        boton.setHorizontalAlignment(SwingConstants.CENTER);
+        boton.setMaximumSize(new Dimension(380, 35));
+        boton.setCursor(new Cursor(Cursor.HAND_CURSOR));
+
+        // Efecto al pasar el cursor
+        boton.addMouseListener(new MouseAdapter() {
+
+            @Override
+            public void mouseEntered(MouseEvent e) {
+                boton.setForeground(Color.RED);
+                boton.setText("────  " + texto + "  ────");
+            }
+
+            @Override
+            public void mouseExited(MouseEvent e) {
+                boton.setForeground(Color.WHITE);
+                boton.setText(texto);
+            }
+        });
+
+        return boton;
     }
 }

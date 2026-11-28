@@ -4,12 +4,18 @@
  */
 package juego.ui;
 
-import java.awt.BorderLayout;
 import java.awt.Color;
-import java.awt.FlowLayout;
+import java.awt.Cursor;
+import java.awt.Dimension;
 import java.awt.Font;
+import java.awt.GridBagLayout;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
+import java.awt.font.TextAttribute;
+import java.util.Map;
 
-import javax.swing.BorderFactory;
+import javax.swing.Box;
+import javax.swing.BoxLayout;
 import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
@@ -19,24 +25,35 @@ public class PantallaVictoriaFinal extends JPanel {
 
     public PantallaVictoriaFinal(VentanaPrincipal ventana) {
 
-        setLayout(new BorderLayout(10, 20));
+        setLayout(new GridBagLayout());
         setBackground(Color.BLACK);
-        setBorder(BorderFactory.createEmptyBorder(30, 30, 30, 30));
 
-        JLabel lblTitulo = new JLabel("¡FELICIDADES!, JUEGO TERMINADO", SwingConstants.CENTER);
-        lblTitulo.setFont(new Font("Arial", Font.BOLD, 26));
-        lblTitulo.setForeground(new Color(46, 204, 113));
-        add(lblTitulo, BorderLayout.CENTER);
+        JPanel contenido = new JPanel();
+        contenido.setOpaque(false);
+        contenido.setLayout(new BoxLayout(contenido, BoxLayout.Y_AXIS));
 
-        JPanel panelBotones = new JPanel(new FlowLayout(FlowLayout.CENTER, 20, 10));
-        panelBotones.setOpaque(false);
+        // Titulo de victoria final
+        JLabel lblTitulo = new JLabel("MISIÓN COMPLETADA");
 
-        JButton btnJugarDeNuevo = new JButton("Jugar de nuevo");
-        JButton btnMenu = new JButton("Regresar al Menú");
+        lblTitulo.setFont(new Font("Arial", Font.PLAIN, 36)
+            .deriveFont(Map.of(TextAttribute.TRACKING, 0.15f)));
+
+        lblTitulo.setForeground(Color.GREEN);
+        lblTitulo.setAlignmentX(CENTER_ALIGNMENT);
+
+        // Mensaje de victoria
+        JLabel lblMensaje = new JLabel("Has logrado defender la galaxia.");
+
+        lblMensaje.setFont(new Font("Arial", Font.PLAIN, 18));
+        lblMensaje.setForeground(Color.GRAY);
+        lblMensaje.setAlignmentX(CENTER_ALIGNMENT);
+
+        // Botones
+        JButton btnJugarDeNuevo = crearBoton("JUGAR DE NUEVO");
+        JButton btnMenu = crearBoton("REGRESAR AL MENÚ");
 
         // Eventos de los botones
         btnJugarDeNuevo.addActionListener(e -> {
-            // Pendiente reiniciar el juego desde el primer nivel
             ventana.iniciarNuevaPartida();
         });
 
@@ -44,8 +61,48 @@ public class PantallaVictoriaFinal extends JPanel {
             ventana.mostrarPantalla("Menu");
         });
 
-        panelBotones.add(btnJugarDeNuevo);
-        panelBotones.add(btnMenu);
-        add(panelBotones, BorderLayout.SOUTH);
+        // Distribucion de los componentes
+        contenido.add(lblTitulo);
+        contenido.add(Box.createVerticalStrut(25));
+        contenido.add(lblMensaje);
+        contenido.add(Box.createVerticalStrut(65));
+        contenido.add(btnJugarDeNuevo);
+        contenido.add(Box.createVerticalStrut(10));
+        contenido.add(btnMenu);
+
+        add(contenido);
+    }
+
+    private JButton crearBoton(String texto) {
+
+        JButton boton = new JButton(texto);
+
+        boton.setFont(new Font("Arial", Font.PLAIN, 16));
+        boton.setForeground(Color.WHITE);
+        boton.setContentAreaFilled(false);
+        boton.setBorderPainted(false);
+        boton.setFocusPainted(false);
+        boton.setAlignmentX(CENTER_ALIGNMENT);
+        boton.setHorizontalAlignment(SwingConstants.CENTER);
+        boton.setMaximumSize(new Dimension(380, 35));
+        boton.setCursor(new Cursor(Cursor.HAND_CURSOR));
+
+        // Efecto al pasar el cursor
+        boton.addMouseListener(new MouseAdapter() {
+
+            @Override
+            public void mouseEntered(MouseEvent e) {
+                boton.setForeground(Color.GREEN);
+                boton.setText("────  " + texto + "  ────");
+            }
+
+            @Override
+            public void mouseExited(MouseEvent e) {
+                boton.setForeground(Color.WHITE);
+                boton.setText(texto);
+            }
+        });
+
+        return boton;
     }
 }
