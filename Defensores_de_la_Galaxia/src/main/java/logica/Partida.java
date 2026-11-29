@@ -29,7 +29,9 @@ public class Partida {
     
 
     public Partida() {
-        jugador = new Jugador(368, 440);
+        jugador = new Jugador(
+            (EntidadJuego.getAnchoJuegoActual() - 64) / 2.0,440
+        );
         gestorNiveles = new GestorNiveles();
         entidades = new ArrayList<>();
         puntuacion = 0;
@@ -191,9 +193,12 @@ public class Partida {
         }
     }
     private void generarKamikaze(int columna) {
+        int columnas = getNivelActual() == 1 ? 6 : 8;
 
-        double x = (getNivelActual() == 1 ? 150 : 50)
-                + columna * 80;
+        int anchoFormacion = (columnas - 1) * 80 + 64;
+
+        double x = (EntidadJuego.getAnchoJuegoActual() - anchoFormacion)
+            / 2.0 + columna * 80;
 
         double y = 40;
         double limiteDescenso = 0;

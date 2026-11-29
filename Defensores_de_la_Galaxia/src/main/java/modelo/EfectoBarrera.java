@@ -11,7 +11,7 @@ public class EfectoBarrera implements EfectoPowerUp {
 
     @Override
     public void aplicar(Jugador jugador, Partida partida) {
-        double anchoEspacio = EntidadJuego.ANCHO_JUEGO / 5.0; 
+        double anchoEspacio = EntidadJuego.getAnchoJuegoActual() / 5.0;
 
         double centroEspacio2 = anchoEspacio * 1.5;
         double centroEspacio4 = anchoEspacio * 3.5;

@@ -48,7 +48,7 @@ public class Jugador extends EntidadJuego implements Disparador {
     }
 
     public void moverDerecha() {
-        setX(Math.min(ANCHO_JUEGO - getAncho(), getX() + velocidad));
+        setX(Math.min(getAnchoJuegoActual() - getAncho(), getX() + velocidad));
     }
 
     @Override

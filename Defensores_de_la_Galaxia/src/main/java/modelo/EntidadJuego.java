@@ -3,12 +3,22 @@ package modelo;
 
 import java.awt.Graphics2D;
 import java.awt.Rectangle;
+
 import contratos.Colisionable;
 
 public abstract class EntidadJuego implements Colisionable {
 
     public static final int ANCHO_JUEGO = 800;
     public static final int ALTO_JUEGO = 600;
+    private static int anchoJuegoActual = ANCHO_JUEGO;
+
+        public static int getAnchoJuegoActual() {
+            return anchoJuegoActual;
+        }
+
+        public static void setAnchoJuegoActual(int ancho) {
+            anchoJuegoActual = Math.max(ANCHO_JUEGO, ancho);
+        }
 
     private double x;
     private double y;

@@ -82,7 +82,8 @@ public abstract class Enemigo extends EntidadJuego implements Disparador, Puntua
         }
     }
     public boolean tocaBorde() {
-        return (direccion > 0 && getX() + getAncho() >= ANCHO_JUEGO) || (direccion < 0 && getX() <= 0);
+        return (direccion > 0 && getX() + getAncho() >= getAnchoJuegoActual())
+            || (direccion < 0 && getX() <= 0);
     }
 
     public void invertirDireccion() {

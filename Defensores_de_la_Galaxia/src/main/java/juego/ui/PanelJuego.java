@@ -15,11 +15,7 @@ import javax.swing.Timer;
 import juego.audio.GestorAudios;
 import juego.fondo.JuegoFondo;
 import logica.Partida;
-import modelo.Barrera;
 import modelo.EntidadJuego;
-import modelo.PowerUp;
-import modelo.Proyectil;
-import modelo.enemigos.Enemigo;
 
 public class PanelJuego extends JPanel {
 
@@ -48,56 +44,36 @@ public class PanelJuego extends JPanel {
         // Fondo y dibujo de las entidades
         fondoJuego = new JuegoFondo() {
 
-            @Override
-            protected void paintComponent(Graphics g) {
-                super.paintComponent(g);
+        @Override
+        protected void paintComponent(Graphics g) {
+            super.paintComponent(g);
 
-                Graphics2D g2d = (Graphics2D) g.create();
+            Graphics2D g2d = (Graphics2D) g.create();
 
-                // Calcular la escala según el tamaño del panel
-                double escalaX = getWidth() / 800.0;
-                double escalaY = getHeight() / 600.0;
+            // Calcular la escala manteniendo las proporciones
+            double escalaX = getWidth() / 800.0;
+            double escalaY = getHeight() / 600.0;
+            double escala = Math.min(escalaX, escalaY);
 
-                // Mantener las proporciones originales
-                double escala = Math.min(escalaX, escalaY);
-
-                // Centrar el espacio de juego
-                double desplazamientoX = (getWidth() - 800 * escala) / 2;
-                double desplazamientoY = (getHeight() - 600 * escala) / 2;
-
-                g2d.translate(desplazamientoX, desplazamientoY);
-                g2d.scale(escala, escala);
-
-                // Dibujar todas las entidades
-                for (EntidadJuego entidad : partida.getEntidades()) {
-                    if (entidad.isActiva()) {
-                        entidad.dibujar(g2d);
-                    }
-                }
-
-                // Dibujar enemigos
-                for (Enemigo enemigo : partida.getEnemigos()) {
-                    enemigo.dibujar(g2d);
-                }
-
-                // Dibujar proyectiles
-                for (Proyectil proyectil : partida.getProyectiles()) {
-                    proyectil.dibujar(g2d);
-                }
-
-                // Dibujar barreras
-                for (Barrera barrera : partida.getBarreras()) {
-                    barrera.dibujar(g2d);
-                }
-
-                // Dibujar power-ups
-                for (PowerUp powerUp : partida.getPowerUps()) {
-                    powerUp.dibujar(g2d);
-                }
-
+            if (escala <= 0) {
                 g2d.dispose();
+                return;
             }
-        };
+            // Centrar verticalmente el espacio de juego
+            double desplazamientoY = (getHeight() - 600 * escala) / 2;
+
+            g2d.translate(0, desplazamientoY);
+            g2d.scale(escala, escala);
+
+            // Dibujar todas las entidades mediante polimorfismo
+            for (EntidadJuego entidad : partida.getEntidades()) {
+                if (entidad.isActiva()) {
+                    entidad.dibujar(g2d);
+                }
+            }
+            g2d.dispose();
+        }
+    };
 
         add(fondoJuego, BorderLayout.CENTER);
         timerJuego = new Timer(16, e -> {
@@ -148,34 +124,55 @@ public class PanelJuego extends JPanel {
     });
         configurarControles();
     }
+        private void actualizarDimensionesJuego() {
+
+            int ancho = fondoJuego.getWidth();
+            int alto = fondoJuego.getHeight();
+
+            if (ancho <= 0 || alto <= 0) {
+                return;
+            }
+
+            double escala = Math.min(
+                ancho / 800.0,
+                alto / 600.0
+            );
+
+            EntidadJuego.setAnchoJuegoActual(
+                (int) (ancho / escala)
+            );
+        }
+
         public void reiniciarPartida() {
-        detenerAnimacion();
+            detenerAnimacion();
+            actualizarDimensionesJuego();
 
-        partida = new Partida(gestorAudios);
-        partida.iniciarPartida();
+            partida = new Partida(gestorAudios);
+            partida.iniciarPartida();
 
-        hud.actualizarVidas(partida.getJugador().getVidas());
-        hud.actualizarPuntaje(partida.getPuntuacion());
-        hud.actualizarOleada(
-            partida.getNivelActual(),
-            partida.getOleadaActual()
-        );
+            hud.actualizarVidas(partida.getJugador().getVidas());
+            hud.actualizarPuntaje(partida.getPuntuacion());
+            hud.actualizarOleada(
+                partida.getNivelActual(),
+                partida.getOleadaActual()
+            );
+
         fondoJuego.repaint();
     }
     public void reiniciarPesadilla() {
-
         detenerAnimacion();
+        actualizarDimensionesJuego();
 
         partida = new Partida(gestorAudios);
         partida.iniciarPesadilla();
 
         hud.actualizarVidas(partida.getJugador().getVidas());
         hud.actualizarPuntaje(partida.getPuntuacion());
-
         hud.actualizarOleada(
             partida.getNivelActual(),
             partida.getOleadaActual()
         );
+
         fondoJuego.repaint();
     }
     public boolean isModoPesadilla() {
@@ -186,8 +183,8 @@ public class PanelJuego extends JPanel {
         return partida.getOleadaActual();
     }
     public void reiniciarPartida(int nivel) {
-
         detenerAnimacion();
+        actualizarDimensionesJuego();
 
         partida = new Partida(gestorAudios);
         partida.iniciarPartida(nivel);
@@ -198,6 +195,7 @@ public class PanelJuego extends JPanel {
             partida.getNivelActual(),
             partida.getOleadaActual()
         );
+
         fondoJuego.repaint();
     }
         private void configurarControles() {

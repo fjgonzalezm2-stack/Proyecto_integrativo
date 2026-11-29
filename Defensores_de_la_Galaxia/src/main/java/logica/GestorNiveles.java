@@ -8,6 +8,7 @@ import java.util.Random;
 
 import contratos.EstrategiaMovimiento;
 import juego.pruebajuego.TipoSprite;
+import modelo.EntidadJuego;
 import modelo.Jugador;
 import modelo.Proyectil;
 import modelo.ProyectilEnemigo;
@@ -26,6 +27,12 @@ public class GestorNiveles {
         nivelActual = 1;
         oleadaActual = 1;
         modoPesadilla = false;
+    }
+    private double calcularInicioFormacion(int columnas) {
+
+        int anchoFormacion = (columnas - 1) * 80 + 64;
+
+        return (EntidadJuego.getAnchoJuegoActual() - anchoFormacion) / 2.0;
     }
 
     public List<Enemigo> cargarNivel(Jugador jugador) {
@@ -49,7 +56,7 @@ public class GestorNiveles {
                     continue;
                 }
 
-                double x = 150 + columna * 80;
+                double x = calcularInicioFormacion(6) + columna * 80;
                 double y = 40 + fila * 75 + (columna % 2) * 20;
 
                 if (fila == 0) {
@@ -126,7 +133,7 @@ public class GestorNiveles {
                     continue;
                 }
 
-                double x = 50 + columna * 80;
+                double x = calcularInicioFormacion(8) + columna * 80;
                 double y = 40 + fila * 75 + (columna % 2) * 20;
 
                 if (fila == 0) {
@@ -215,8 +222,10 @@ public class GestorNiveles {
             ? Math.min(15 + (oleadaActual / 5) * 5, 60)
             : 15;
 
-        return new Enemigo(336, 60, 128, 500,
-            resistenciaMaxima, 2, TipoSprite.EN_JEFE) {
+        return new Enemigo(
+                (EntidadJuego.getAnchoJuegoActual() - 128) / 2.0,
+                60, 128, 500,
+                resistenciaMaxima, 2, TipoSprite.EN_JEFE) {
 
             private int contadorDisparo = 0;
             private int fase = 1;
@@ -367,7 +376,8 @@ public class GestorNiveles {
                 double y = 40 + fila * 75;
                 if (random.nextBoolean()) {
                     EnemigoBasico basico =
-                        new EnemigoBasico(x, y, 0.0015);
+                        new EnemigoBasico(calcularInicioFormacion(8) + 4 * 80,     
+                        40, 0.0015);
 
                     basico.setColumna(columna);
                     enemigos.add(basico);
