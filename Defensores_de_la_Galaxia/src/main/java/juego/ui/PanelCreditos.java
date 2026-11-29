@@ -151,7 +151,7 @@ public class PanelCreditos extends JPanel {
         gbc.insets = new Insets(60, 0, 20, 0);
         pnlIntegrantes.add(lblAsistencia, gbc);
 
-        String[] asistentes = {"ChatGPT - OpenAI", "Gemini - Google"};
+        String[] asistentes = {"ChatGPT - OpenAI", "Gemini - Google","Claude — Anthropic"};
 
         for (String asistente : asistentes) {
             JLabel lblAsistente = new JLabel(asistente);

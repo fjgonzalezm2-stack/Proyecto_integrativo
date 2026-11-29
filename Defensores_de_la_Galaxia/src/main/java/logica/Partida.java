@@ -443,7 +443,10 @@ public class Partida {
         detectarColisiones();
         detectarColisionKamikazesBarreras();
         detectarColisionJugadorEnemigos();
-
+        // Sonido de daño del jugador
+        if (jugador.getVidas() < vidasAnteriores && !jugador.sinVidas() && gestorAudios != null) {
+            gestorAudios.reproducirEfecto("danio.wav");
+        }
         // Sonido de salud baja
         if (vidasAnteriores > 1 && jugador.getVidas() == 1) {
             if (gestorAudios != null) {
@@ -480,16 +483,21 @@ public class Partida {
 
         return 1.0 - (double) restantes / cantidadInicialEnemigos;
     }
-
     public void dispararJugador() {
-
         if (partidaTerminada) {
             return;
         }
 
-        entidades.addAll(jugador.disparar());
-    }
+        List<Proyectil> disparos = jugador.disparar();
 
+        if (!disparos.isEmpty()) {
+            entidades.addAll(disparos);
+
+            if (gestorAudios != null) {
+                gestorAudios.reproducirEfecto("disparo.wav");
+            }
+        }
+    }
     private void dispararEnemigos() {
 
         for (Enemigo enemigo : getEnemigos()) {
