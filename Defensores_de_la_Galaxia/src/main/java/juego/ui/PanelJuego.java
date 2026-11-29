@@ -16,6 +16,7 @@ import juego.audio.GestorAudios;
 import juego.fondo.JuegoFondo;
 import logica.Partida;
 import modelo.Barrera;
+import modelo.EntidadJuego;
 import modelo.PowerUp;
 import modelo.Proyectil;
 import modelo.enemigos.Enemigo;
@@ -67,8 +68,12 @@ public class PanelJuego extends JPanel {
                 g2d.translate(desplazamientoX, desplazamientoY);
                 g2d.scale(escala, escala);
 
-                // Dibujar jugador
-                partida.getJugador().dibujar(g2d);
+                // Dibujar todas las entidades
+                for (EntidadJuego entidad : partida.getEntidades()) {
+                    if (entidad.isActiva()) {
+                        entidad.dibujar(g2d);
+                    }
+                }
 
                 // Dibujar enemigos
                 for (Enemigo enemigo : partida.getEnemigos()) {
