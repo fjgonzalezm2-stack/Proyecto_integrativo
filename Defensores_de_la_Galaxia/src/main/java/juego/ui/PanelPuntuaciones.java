@@ -2,7 +2,11 @@ package juego.ui;
 
 import java.awt.BorderLayout;
 import java.awt.Color;
-import java.awt.Font;
+import java.awt.Cursor;
+import java.awt.Dimension;
+import java.awt.GridBagLayout;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.util.List;
 
 import javax.swing.BorderFactory;
@@ -12,9 +16,11 @@ import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.SwingConstants;
+import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 
 import juego.fondo.JuegoFondo;
+import juego.fuentes.GestorFuentes;
 import logica.Puntuacion;
 
 public class PanelPuntuaciones extends JuegoFondo {
@@ -24,19 +30,21 @@ public class PanelPuntuaciones extends JuegoFondo {
 
     public PanelPuntuaciones(VentanaPrincipal ventana) {
 
-        setLayout(new BorderLayout(20, 20));
-        setBorder(BorderFactory.createEmptyBorder(30, 40, 30, 40));
+        setLayout(new GridBagLayout());
 
+        JPanel panel = new JPanel();
+        panel.setOpaque(false);
+        panel.setLayout(new BorderLayout(20, 30));
+
+        // Titulo
         JLabel titulo = new JLabel("PUNTUACIONES");
-        titulo.setFont(new Font("Arial", Font.BOLD, 30));
-        titulo.setForeground(Color.GREEN);
+        titulo.setFont(GestorFuentes.obtenerFuente(40f));
+        titulo.setForeground(Color.WHITE);
         titulo.setHorizontalAlignment(SwingConstants.CENTER);
 
-        add(titulo, BorderLayout.NORTH);
+        panel.add(titulo, BorderLayout.NORTH);
 
-        String[] columnas = {
-            "Posición", "Jugador", "Puntos", "Nivel"
-        };
+        String[] columnas = {"POSICIÓN", "JUGADOR", "PUNTOS", "NIVEL"};
 
         modelo = new DefaultTableModel(columnas, 0) {
             @Override
@@ -45,36 +53,85 @@ public class PanelPuntuaciones extends JuegoFondo {
             }
         };
 
+        // Diseño de la tabla
         tabla = new JTable(modelo);
-        tabla.setFont(new Font("Arial", Font.PLAIN, 16));
-        tabla.setRowHeight(30);
-        tabla.setBackground(Color.BLACK);
-        tabla.setForeground(Color.WHITE);
-        tabla.setGridColor(Color.DARK_GRAY);
+        tabla.setFont(GestorFuentes.obtenerFuente(16f));
+        tabla.setRowHeight(40);
+        tabla.setBackground(new Color(0, 15, 5));
+        tabla.setForeground(new Color(70, 255, 110));
+        tabla.setGridColor(new Color(0, 80, 30));
+        tabla.setSelectionBackground(new Color(0, 65, 15));
+        tabla.setSelectionForeground(Color.WHITE);
         tabla.setFillsViewportHeight(true);
+        tabla.setFocusable(false);
 
-        tabla.getTableHeader().setBackground(Color.BLACK);
+        // Centrar datos
+        DefaultTableCellRenderer centrado = new DefaultTableCellRenderer();
+        centrado.setHorizontalAlignment(SwingConstants.CENTER);
+
+        for (int i = 0; i < tabla.getColumnCount(); i++) {
+            tabla.getColumnModel().getColumn(i).setCellRenderer(centrado);
+        }
+
+        // Encabezados
+        tabla.getTableHeader().setBackground(new Color(0, 45, 15));
         tabla.getTableHeader().setForeground(Color.GREEN);
-        tabla.getTableHeader().setFont(
-            new Font("Arial", Font.BOLD, 16)
-        );
+        tabla.getTableHeader().setFont(GestorFuentes.obtenerFuente(16f));
+        tabla.getTableHeader().setPreferredSize(new Dimension(750, 45));
+        tabla.getTableHeader().setReorderingAllowed(false);
+        tabla.getTableHeader().setResizingAllowed(false);
 
+        tabla.getColumnModel().getColumn(0).setPreferredWidth(130);
+        tabla.getColumnModel().getColumn(1).setPreferredWidth(300);
+        tabla.getColumnModel().getColumn(2).setPreferredWidth(170);
+        tabla.getColumnModel().getColumn(3).setPreferredWidth(150);
+
+        // Contenedor de la tabla
         JScrollPane scroll = new JScrollPane(tabla);
-        scroll.getViewport().setBackground(Color.BLACK);
+        scroll.setPreferredSize(new Dimension(750, 400));
+        scroll.getViewport().setBackground(new Color(0, 15, 5));
+        scroll.setBorder(BorderFactory.createLineBorder(Color.GREEN));
 
-        add(scroll, BorderLayout.CENTER);
+        panel.add(scroll, BorderLayout.CENTER);
 
-        JButton btnVolver = new JButton("Volver al menú");
+        // Boton para regresar
+        JButton btnVolver = new JButton("VOLVER AL MENÚ");
+        btnVolver.setFont(GestorFuentes.obtenerFuente(17f));
+        btnVolver.setPreferredSize(new Dimension(340, 45));
+        btnVolver.setBackground(new Color(0, 15, 5));
+        btnVolver.setForeground(new Color(70, 255, 110));
+        btnVolver.setFocusPainted(false);
+        btnVolver.setContentAreaFilled(false);
+        btnVolver.setOpaque(true);
+        btnVolver.setBorder(BorderFactory.createLineBorder(new Color(0, 150, 55)));
+        btnVolver.setCursor(new Cursor(Cursor.HAND_CURSOR));
+
+        btnVolver.addMouseListener(new MouseAdapter() {
+
+            @Override
+            public void mouseEntered(MouseEvent e) {
+                btnVolver.setBackground(new Color(0, 65, 15));
+                btnVolver.setForeground(Color.WHITE);
+                btnVolver.setBorder(BorderFactory.createLineBorder(Color.GREEN, 2));
+            }
+
+            @Override
+            public void mouseExited(MouseEvent e) {
+                btnVolver.setBackground(new Color(0, 15, 5));
+                btnVolver.setForeground(new Color(70, 255, 110));
+                btnVolver.setBorder(BorderFactory.createLineBorder(new Color(0, 150, 55)));
+            }
+        });
 
         JPanel panelBoton = new JPanel();
         panelBoton.setOpaque(false);
         panelBoton.add(btnVolver);
 
-        add(panelBoton, BorderLayout.SOUTH);
+        panel.add(panelBoton, BorderLayout.SOUTH);
 
-        btnVolver.addActionListener(e ->
-            ventana.mostrarPantalla("Menu")
-        );
+        add(panel);
+
+        btnVolver.addActionListener(e -> ventana.mostrarPantalla("Menu"));
     }
 
     public void actualizarPuntuaciones(List<Puntuacion> puntuaciones) {

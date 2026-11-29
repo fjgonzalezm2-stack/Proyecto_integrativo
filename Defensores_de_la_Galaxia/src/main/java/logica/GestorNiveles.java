@@ -216,12 +216,39 @@ public class GestorNiveles {
         }
         return enemigos;
     }
+    public List<Enemigo> generarRefuerzosJefe(int fase) {
+
+        List<Enemigo> enemigos = new ArrayList<>();
+
+        int columnas = 6;
+        int filas = fase == 2 ? 2 : 3;
+
+        for (int fila = 0; fila < filas; fila++) {
+
+            for (int columna = 0; columna < columnas; columna++) {
+
+                double x = calcularInicioFormacion(columnas) + columna * 80;
+                double y = 40 + fila * 75;
+
+                if (fila == 0) {
+                    EnemigoTirador tirador = new EnemigoTirador(x, y, fase == 2 ? 220 : 180);
+                    tirador.setEstrategiaMovimiento(EstrategiaMovimiento.horizontal());
+                    tirador.setColumna(columna);
+                    enemigos.add(tirador);
+
+                } else {
+                    EnemigoBasico basico = new EnemigoBasico(x, y, fase == 2 ? 0.0012 : 0.0015);
+                    basico.setColumna(columna);
+                    enemigos.add(basico);
+                }
+            }
+        }
+
+        return enemigos;
+    }
     private Enemigo crearJefe() {
 
-        final int resistenciaMaxima = modoPesadilla
-            ? Math.min(15 + (oleadaActual / 5) * 5, 60)
-            : 15;
-
+        final int resistenciaMaxima = modoPesadilla ? Math.min(15 + (oleadaActual / 5) * 5, 60) : 45;
         return new Enemigo(
                 (EntidadJuego.getAnchoJuegoActual() - 128) / 2.0,
                 60, 128, 500,

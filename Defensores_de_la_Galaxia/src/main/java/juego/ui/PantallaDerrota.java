@@ -7,7 +7,6 @@ package juego.ui;
 import java.awt.Color;
 import java.awt.Cursor;
 import java.awt.Dimension;
-import java.awt.Font;
 import java.awt.GridBagLayout;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
@@ -20,6 +19,8 @@ import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.SwingConstants;
+
+import juego.fuentes.GestorFuentes;
 
 public class PantallaDerrota extends JPanel {
 
@@ -34,16 +35,13 @@ public class PantallaDerrota extends JPanel {
 
         // Titulo principal
         JLabel lblTitulo = new JLabel("GAME OVER");
-        lblTitulo.setFont(new Font("Arial", Font.PLAIN, 48)
-            .deriveFont(Map.of(TextAttribute.TRACKING, 0.25f)));
-
+        lblTitulo.setFont(GestorFuentes.obtenerFuente(48f).deriveFont(Map.of(TextAttribute.TRACKING, 0.25f)));
         lblTitulo.setForeground(Color.RED);
         lblTitulo.setAlignmentX(CENTER_ALIGNMENT);
 
         // Mensaje de derrota
         JLabel lblMensaje = new JLabel("Tu misión ha llegado a su fin.");
-
-        lblMensaje.setFont(new Font("Arial", Font.PLAIN, 18));
+        lblMensaje.setFont(GestorFuentes.obtenerFuente(18f));
         lblMensaje.setForeground(Color.WHITE);
         lblMensaje.setAlignmentX(CENTER_ALIGNMENT);
 
@@ -75,7 +73,7 @@ public class PantallaDerrota extends JPanel {
 
         JButton boton = new JButton(texto);
 
-        boton.setFont(new Font("Arial", Font.PLAIN, 16));
+        boton.setFont(GestorFuentes.obtenerFuente(16f));
         boton.setForeground(Color.WHITE);
         boton.setContentAreaFilled(false);
         boton.setBorderPainted(false);

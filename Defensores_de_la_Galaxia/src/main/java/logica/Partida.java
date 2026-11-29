@@ -26,8 +26,17 @@ public class Partida {
     private boolean derrotaPorInvasion = false;
     private boolean[] columnasUtilizadas;
     private boolean partidaTerminada;
-    
-
+    private enum EstadoJefe {
+        COMBATE,
+        RETIRADA,
+        REFUERZOS,
+        REGRESO
+    }
+    private Enemigo jefeFinal;
+    private EstadoJefe estadoJefe = EstadoJefe.COMBATE;
+    private boolean refuerzosAmarillos;
+    private boolean refuerzosRojos;
+    private int faseRefuerzos;   
     public Partida() {
         jugador = new Jugador(
             (EntidadJuego.getAnchoJuegoActual() - 64) / 2.0,440
@@ -57,6 +66,7 @@ public class Partida {
         return gestorNiveles.isModoPesadilla();
     }
     private void cargarNivel() {
+
         entidades.clear();
         agregarEntidad(jugador);
 
@@ -64,12 +74,23 @@ public class Partida {
 
         cantidadInicialEnemigos = getEnemigos().size();
 
+        // Reiniciar los estados del jefe
+        jefeFinal = null;
+        estadoJefe = EstadoJefe.COMBATE;
+        refuerzosAmarillos = false;
+        refuerzosRojos = false;
+        faseRefuerzos = 0;
+
+        // Identificar al jefe final del nivel 3
+        if (getNivelActual() == 3 && !getEnemigos().isEmpty()) {
+            jefeFinal = getEnemigos().get(0);
+        }
+
         if (getNivelActual() == 1) {
             cantidadColumnas = 6;
 
         } else if (getNivelActual() == 2 || isModoPesadilla()) {
             cantidadColumnas = 8;
-
         } else {
             cantidadColumnas = 0;
         }
@@ -106,7 +127,10 @@ public class Partida {
                 1.5 + (getOleadaActual() - 1) * 0.1, 4.0
             );
         }
-
+        if (estadoJefe == EstadoJefe.REFUERZOS) {
+            velocidadBase = faseRefuerzos == 2 ? 1.5 : 1.8;
+        }
+        
         double velocidad = velocidadBase * (1 + progreso * 0.5);
 
         for (Enemigo enemigo : getEnemigos()) {
@@ -148,6 +172,10 @@ public class Partida {
                 180 - (getOleadaActual() - 1) * 5,
                 45
             );
+        }
+        if (estadoJefe == EstadoJefe.REFUERZOS) {
+            probabilidadBase = faseRefuerzos == 2 ? 0.0012 : 0.0015;
+            frecuenciaBase = faseRefuerzos == 2 ? 220 : 180;
         }
 
         for (Enemigo enemigo : getEnemigos()) {
@@ -212,7 +240,7 @@ public class Partida {
         }
     }
     private void generarKamikaze(int columna) {
-        int columnas = getNivelActual() == 1 ? 6 : 8;
+        int columnas = cantidadColumnas;
 
         int anchoFormacion = (columnas - 1) * 80 + 64;
 
@@ -291,7 +319,82 @@ public class Partida {
             }
         }
     }
+    private boolean jefeEnTransicion(EntidadJuego entidad) {
+        return entidad == jefeFinal && estadoJefe != EstadoJefe.COMBATE;
+    }
+    private void actualizarEstadoJefe() {
 
+        if (jefeFinal == null || !jefeFinal.isActiva()) {
+        return;
+        }
+
+        switch (estadoJefe) {
+
+        case COMBATE:
+
+            if (jefeFinal.getResistencia() <= 30 && !refuerzosAmarillos) {
+
+                refuerzosAmarillos = true;
+                faseRefuerzos = 2;
+                estadoJefe = EstadoJefe.RETIRADA;
+
+            } else if (jefeFinal.getResistencia() <= 12 && !refuerzosRojos) {
+
+                refuerzosRojos = true;
+                faseRefuerzos = 3;
+                estadoJefe = EstadoJefe.RETIRADA;
+            }
+
+            break;
+
+        case RETIRADA:
+
+            jefeFinal.setY(jefeFinal.getY() - 2);
+
+            if (jefeFinal.getY() <= -jefeFinal.getAlto()) {
+
+                entidades.remove(jefeFinal);
+                entidades.removeAll(getProyectiles());
+
+                List<Enemigo> refuerzos = gestorNiveles.generarRefuerzosJefe(faseRefuerzos);
+
+                entidades.addAll(refuerzos);
+
+                cantidadInicialEnemigos = refuerzos.size();
+                cantidadColumnas = 6;
+                columnasUtilizadas = new boolean[cantidadColumnas];
+                estadoJefe = EstadoJefe.REFUERZOS;
+            }
+
+            break;
+
+        case REFUERZOS:
+
+            if (getEnemigos().isEmpty()) {
+
+                entidades.removeAll(getProyectiles());
+
+                jefeFinal.setX((EntidadJuego.getAnchoJuegoActual() - jefeFinal.getAncho()) / 2.0);
+                jefeFinal.setY(-jefeFinal.getAlto());
+
+                agregarEntidad(jefeFinal);
+
+                estadoJefe = EstadoJefe.REGRESO;
+            }
+
+            break;
+
+        case REGRESO:
+
+            jefeFinal.setY(Math.min(60, jefeFinal.getY() + 2));
+
+            if (jefeFinal.getY() >= 60) {
+                estadoJefe = EstadoJefe.COMBATE;
+            }
+
+            break;
+        }
+    }
     public void actualizar() {
 
         if (partidaTerminada) {
@@ -301,8 +404,8 @@ public class Partida {
         boolean escudoAnterior = jugador.isEscudoActivo();
 
         // Controlar movimiento de la formación
-        if (getNivelActual() == 1 || getNivelActual() == 2
-            || (isModoPesadilla() && getOleadaActual() % 5 != 0)) {
+        if (getNivelActual() == 1 || getNivelActual() == 2 
+            || (isModoPesadilla() && getOleadaActual() % 5 != 0) || estadoJefe == EstadoJefe.REFUERZOS) {
 
             actualizarVelocidadEnemigos();
             actualizarDisparosEnemigos();
@@ -319,7 +422,7 @@ public class Partida {
 
         // Actualización polimórfica
         for (EntidadJuego entidad : entidades) {
-            if (entidad.isActiva()) {
+            if (entidad.isActiva() && !jefeEnTransicion(entidad)) {
                 entidad.actualizar();
             }
         }
@@ -350,16 +453,16 @@ public class Partida {
         entidades.removeIf(entidad -> !entidad.isActiva());
 
         // Detectar columnas vacías
-        if (getNivelActual() == 2  
-                || (isModoPesadilla() && getOleadaActual() % 5 != 0)) {
-            detectarColumnasVacias();
+        if (getNivelActual() == 2 || (isModoPesadilla() && getOleadaActual() % 5 != 0) 
+            || (estadoJefe == EstadoJefe.REFUERZOS && faseRefuerzos == 3)) {
+                detectarColumnasVacias();
         }
-        // Comprobar derrota
+        // Comprobar derrota y transiciones
         if (jugador.sinVidas()) {
             partidaTerminada = true;
-        }else if (getEnemigos().isEmpty()
-                && gestorNiveles.hayMasOleadas()) {
-
+        } else if (getNivelActual() == 3) {
+            actualizarEstadoJefe();
+        } else if (getEnemigos().isEmpty() && gestorNiveles.hayMasOleadas()) {
             cargarSiguienteOleada();
         }
     }
@@ -390,7 +493,7 @@ public class Partida {
 
         for (Enemigo enemigo : getEnemigos()) {
 
-            if (enemigo.isActiva()) {
+            if (enemigo.isActiva() && !jefeEnTransicion(enemigo)) {
                 entidades.addAll(enemigo.disparar());
             }
         }
@@ -456,8 +559,16 @@ public class Partida {
                 if (enemigo.isActiva()
                         && proyectil.getLimites().intersects(enemigo.getLimites())) {
 
-                    enemigo.recibirDanio(proyectil.getDanio());
                     proyectil.destruir();
+                    if (jefeEnTransicion(enemigo)) {
+                        break;
+                    }
+
+                    enemigo.recibirDanio(proyectil.getDanio());
+
+                    if (enemigo == jefeFinal && enemigo.isActiva()) {
+                        actualizarEstadoJefe();
+                    }
 
                     // Comprobar si el enemigo fue destruido
                     if (!enemigo.isActiva()) {
@@ -497,11 +608,9 @@ public class Partida {
 
         for (Enemigo enemigo : getEnemigos()) {
 
-            if (enemigo.isActiva()
-                    && enemigo.getLimites().intersects(jugador.getLimites())) {
+            if (enemigo.isActiva() && !jefeEnTransicion(enemigo) && enemigo.getLimites().intersects(jugador.getLimites())) {
 
                 jugador.alColisionar(enemigo);
-
                 enemigo.destruir();
             }
         }
@@ -577,6 +686,18 @@ public class Partida {
         return gestorNiveles.getNivelActual();
     }
     public int getOleadaActual() {
+        if (getNivelActual() == 3) {
+
+            if (refuerzosRojos) {
+                return 3;
+            }
+
+            if (refuerzosAmarillos) {
+                return 2;
+            }
+
+            return 1;
+        }
         return gestorNiveles.getOleadaActual();
     }
 
@@ -624,10 +745,12 @@ public class Partida {
         return partidaTerminada;
     }
     public boolean isNivelCompletado() {
-        return getEnemigos().isEmpty()
-            && !jugador.sinVidas()
-            && !derrotaPorInvasion
-            && !gestorNiveles.hayMasOleadas();
+
+        if (getNivelActual() == 3 && jefeFinal != null && jefeFinal.isActiva()) {
+        return false;
+        }
+
+        return getEnemigos().isEmpty() && !jugador.sinVidas() && !derrotaPorInvasion && !gestorNiveles.hayMasOleadas();
     }
     public void agregarBarreras(Barrera barreraIzquierda, Barrera barreraDerecha) {
 

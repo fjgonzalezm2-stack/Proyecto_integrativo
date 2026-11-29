@@ -7,7 +7,6 @@ package juego.ui;
 import java.awt.Color;
 import java.awt.Cursor;
 import java.awt.Dimension;
-import java.awt.Font;
 import java.awt.GridBagLayout;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
@@ -21,6 +20,7 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.SwingConstants;
 
+import juego.fuentes.GestorFuentes;
 public class PantallaVictoria extends JPanel {
 
     public PantallaVictoria(VentanaPrincipal ventana) {
@@ -34,20 +34,15 @@ public class PantallaVictoria extends JPanel {
 
         // Titulo de victoria
         JLabel lblTitulo = new JLabel("NIVEL COMPLETADO");
-
-        lblTitulo.setFont(new Font("Arial", Font.PLAIN, 36)
-            .deriveFont(Map.of(TextAttribute.TRACKING, 0.15f)));
-
+        lblTitulo.setFont(GestorFuentes.obtenerFuente(36f).deriveFont(Map.of(TextAttribute.TRACKING, 0.15f)));
         lblTitulo.setForeground(Color.YELLOW);
         lblTitulo.setAlignmentX(CENTER_ALIGNMENT);
 
         // Mensaje de victoria
         JLabel lblMensaje = new JLabel("La misión aún no ha terminado.");
-
-        lblMensaje.setFont(new Font("Arial", Font.PLAIN, 18));
+        lblMensaje.setFont(GestorFuentes.obtenerFuente(18f));
         lblMensaje.setForeground(Color.GRAY);
         lblMensaje.setAlignmentX(CENTER_ALIGNMENT);
-
         // Botones
         JButton btnSiguienteNivel = crearBoton("SIGUIENTE NIVEL");
         JButton btnJugarDeNuevo = crearBoton("JUGAR DE NUEVO");
@@ -81,10 +76,8 @@ public class PantallaVictoria extends JPanel {
     }
 
     private JButton crearBoton(String texto) {
-
         JButton boton = new JButton(texto);
-
-        boton.setFont(new Font("Arial", Font.PLAIN, 16));
+        boton.setFont(GestorFuentes.obtenerFuente(16f));
         boton.setForeground(Color.WHITE);
         boton.setContentAreaFilled(false);
         boton.setBorderPainted(false);

@@ -278,7 +278,7 @@ public class VentanaPrincipal extends JFrame {
 
         guardarPuntuacion();
 
-        nombreJugador = "Modo prueba";
+        nombreJugador = "Modo desarrollador";
 
         juego.reiniciarPartida(nivel);
         juego.actualizarNombreJugador(nombreJugador);

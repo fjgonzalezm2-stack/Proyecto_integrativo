@@ -1,89 +1,129 @@
+
 package juego.ui;
+
 import java.awt.BorderLayout;
 import java.awt.Color;
+import java.awt.Cursor;
 import java.awt.Dimension;
-import java.awt.Font;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 
+import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.SwingConstants;
 
 import juego.fondo.JuegoFondo;
+import juego.fuentes.GestorFuentes;
+
 public class PanelPausa extends JPanel {
+
     private JuegoFondo fondoPausa;
 
     public PanelPausa(VentanaPrincipal ventana) {
+
         setLayout(new BorderLayout());
         setBackground(Color.BLACK);
-        fondoPausa = new JuegoFondo();
-        fondoPausa.setLayout(new BorderLayout());
-        add(fondoPausa, BorderLayout.CENTER);
-        // Titulo
-        JLabel lblPausa = new JLabel("PAUSA");
-        lblPausa.setFont(new Font("Arial", Font.BOLD, 30));
-        lblPausa.setForeground(Color.GREEN);
-        lblPausa.setHorizontalAlignment(SwingConstants.CENTER);
 
-        fondoPausa.add(lblPausa, BorderLayout.NORTH);     
-        // Panel de botones
-        JPanel pnlBotones = new JPanel(new GridBagLayout());
-        pnlBotones.setOpaque(false);
+        fondoPausa = new JuegoFondo();
+        fondoPausa.setLayout(new GridBagLayout());
+        add(fondoPausa, BorderLayout.CENTER);
+
+        JPanel contenido = new JPanel(new GridBagLayout());
+        contenido.setOpaque(false);
+
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.gridx = 0;
-        gbc.insets = new Insets(10, 0, 10, 0);
-        // Boton continuar
-        JButton btnContinuar = new JButton("Continuar partida");
         gbc.gridy = 0;
-        pnlBotones.add(btnContinuar, gbc);
-        // Boton reiniciar
-        JButton btnReiniciar = new JButton("Reiniciar partida");
-        gbc.gridy = 1;
-        pnlBotones.add(btnReiniciar, gbc);
-        //Boton opciones
-        JButton btnOpcion= new JButton("Opciones");
-        gbc.gridy=2;
-        pnlBotones.add(btnOpcion,gbc);
-        // Boton controles
-        JButton btnControles= new JButton("Controles");
-        gbc.gridy=3;
-        pnlBotones.add(btnControles,gbc);
-        // Boton volver
-        JButton btnVolver = new JButton("Volver al menu");
-        gbc.gridy = 4;
-        pnlBotones.add(btnVolver, gbc);
-        fondoPausa.add(pnlBotones, BorderLayout.CENTER);
-        btnContinuar.addActionListener(e -> {
-            ventana.mostrarPantalla("Juego"); 
-        });
-        //Accion de boton opciones
-        btnOpcion.addActionListener(e -> {
-            ventana.mostrarPantalla("Opciones");
-        });
-        btnControles.addActionListener(e->{
-            ventana.mostrarPantalla("Controles");
-        });
-        // boton reiniciar
-        btnReiniciar.addActionListener(e->{
-            ventana.iniciarNuevaPartida();
-        });
-        // Boton volver al menu
-        btnVolver.addActionListener(e -> {
-            ventana.mostrarPantalla("Confirmacion");
-        });
-        JButton[] botones = {btnContinuar, btnReiniciar, btnVolver,btnOpcion,btnControles};
+        gbc.insets = new Insets(10, 0, 30, 0);
+
+        // Titulo
+        JLabel lblPausa = new JLabel("PAUSA");
+        lblPausa.setFont(GestorFuentes.obtenerFuente(48f));
+        lblPausa.setForeground(Color.WHITE);
+        lblPausa.setHorizontalAlignment(SwingConstants.CENTER);
+
+        contenido.add(lblPausa, gbc);
+
+        // Botones
+        JButton btnContinuar = crearBoton("CONTINUAR PARTIDA");
+        JButton btnReiniciar = crearBoton("REINICIAR PARTIDA");
+        JButton btnOpcion = crearBoton("OPCIONES");
+        JButton btnControles = crearBoton("CONTROLES");
+        JButton btnVolver = crearBoton("VOLVER AL MENÚ");
+
+        JButton[] botones = {btnContinuar, btnReiniciar, btnOpcion, btnControles, btnVolver};
+
         for (JButton boton : botones) {
-            boton.setPreferredSize(new Dimension(180, 35));
-            boton.setBackground(Color.BLACK);
-            boton.setForeground(Color.GREEN);
-            boton.setFocusPainted(false);
+            gbc.gridy++;
+            gbc.insets = new Insets(7, 0, 7, 0);
+            contenido.add(boton, gbc);
         }
+
+        // Indicacion
+        JLabel lblIndicacion = new JLabel("PRESIONA P PARA CONTINUAR");
+        lblIndicacion.setFont(GestorFuentes.obtenerFuente(12f));
+        lblIndicacion.setForeground(new Color(160, 210, 170));
+        lblIndicacion.setHorizontalAlignment(SwingConstants.CENTER);
+
+        gbc.gridy++;
+        gbc.insets = new Insets(25, 0, 10, 0);
+        contenido.add(lblIndicacion, gbc);
+
+        fondoPausa.add(contenido);
+
+        // Eventos
+        btnContinuar.addActionListener(e -> ventana.mostrarPantalla("Juego"));
+
+        btnReiniciar.addActionListener(e -> ventana.iniciarNuevaPartida());
+
+        btnOpcion.addActionListener(e -> ventana.mostrarPantalla("Opciones"));
+
+        btnControles.addActionListener(e -> ventana.mostrarPantalla("Controles"));
+
+        btnVolver.addActionListener(e -> ventana.mostrarPantalla("Confirmacion"));
     }
+
+    // Diseño de los botones
+    private JButton crearBoton(String texto) {
+
+        JButton boton = new JButton(texto);
+        boton.setFont(GestorFuentes.obtenerFuente(17f));
+        boton.setPreferredSize(new Dimension(340, 45));
+        boton.setBackground(new Color(0, 15, 5));
+        boton.setForeground(new Color(70, 255, 110));
+        boton.setFocusPainted(false);
+        boton.setContentAreaFilled(false);
+        boton.setOpaque(true);
+        boton.setBorder(BorderFactory.createLineBorder(new Color(0, 150, 55)));
+        boton.setCursor(new Cursor(Cursor.HAND_CURSOR));
+
+        boton.addMouseListener(new MouseAdapter() {
+
+            @Override
+            public void mouseEntered(MouseEvent e) {
+                boton.setBackground(new Color(0, 65, 15));
+                boton.setForeground(Color.WHITE);
+                boton.setBorder(BorderFactory.createLineBorder(Color.GREEN, 2));
+            }
+
+            @Override
+            public void mouseExited(MouseEvent e) {
+                boton.setBackground(new Color(0, 15, 5));
+                boton.setForeground(new Color(70, 255, 110));
+                boton.setBorder(BorderFactory.createLineBorder(new Color(0, 150, 55)));
+            }
+        });
+
+        return boton;
+    }
+
     public void iniciarAnimacion() {
-    fondoPausa.iniciarAnimacion();
+        fondoPausa.iniciarAnimacion();
     }
 
     public void detenerAnimacion() {

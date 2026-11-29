@@ -3,7 +3,6 @@ package juego.ui;
 import java.awt.Color;
 import java.awt.Cursor;
 import java.awt.Dimension;
-import java.awt.Font;
 import java.awt.GridBagLayout;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
@@ -17,8 +16,8 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.SwingConstants;
 
+import juego.fuentes.GestorFuentes;
 public class PantallaPesadilla extends JPanel {
-
     private JLabel lblPuntuacion;
     private JLabel lblOleadas;
 
@@ -32,25 +31,22 @@ public class PantallaPesadilla extends JPanel {
         );
         // Titulo principal
         JLabel lblTitulo = new JLabel("BUEN INTENTO");
-        lblTitulo.setFont(new Font("Arial", Font.PLAIN, 48)
-            .deriveFont(Map.of(TextAttribute.TRACKING, 0.25f)));
+        lblTitulo.setFont(GestorFuentes.obtenerFuente(48f).deriveFont(Map.of(TextAttribute.TRACKING, 0.25f)));
         lblTitulo.setForeground(Color.RED);
         lblTitulo.setAlignmentX(CENTER_ALIGNMENT);
         // Mensaje de derrota
-        JLabel lblMensaje = new JLabel(
-            "La pesadilla nunca termina."
-        );
-        lblMensaje.setFont(new Font("Arial", Font.PLAIN, 18));
+        JLabel lblMensaje = new JLabel("La pesadilla nunca termina.");
+        lblMensaje.setFont(GestorFuentes.obtenerFuente(18f));
         lblMensaje.setForeground(Color.WHITE);
         lblMensaje.setAlignmentX(CENTER_ALIGNMENT);
         // Puntuacion final
         lblPuntuacion = new JLabel("Puntuación final: 0");
-        lblPuntuacion.setFont(new Font("Arial", Font.PLAIN, 20));
+        lblPuntuacion.setFont(GestorFuentes.obtenerFuente(20f));
         lblPuntuacion.setForeground(Color.WHITE);
         lblPuntuacion.setAlignmentX(CENTER_ALIGNMENT);
         // Oleadas superadas
         lblOleadas = new JLabel("Oleadas superadas: 0");
-        lblOleadas.setFont(new Font("Arial", Font.PLAIN, 20));
+        lblOleadas.setFont(GestorFuentes.obtenerFuente(20f));
         lblOleadas.setForeground(Color.WHITE);
         lblOleadas.setAlignmentX(CENTER_ALIGNMENT);
         // Botones
@@ -79,21 +75,13 @@ public class PantallaPesadilla extends JPanel {
     }
 
     public void actualizarResultados(int puntuacion, int oleadas) {
-
-        lblPuntuacion.setText(
-            "Puntuación final: " + puntuacion
-        );
-
-        lblOleadas.setText(
-            "Oleadas superadas: " + oleadas
-        );
+        lblPuntuacion.setText("Puntuación final: " + puntuacion);
+        lblOleadas.setText("Oleadas superadas: " + oleadas);
     }
 
     private JButton crearBoton(String texto) {
-
         JButton boton = new JButton(texto);
-
-        boton.setFont(new Font("Arial", Font.PLAIN, 16));
+        boton.setFont(GestorFuentes.obtenerFuente(16f));
         boton.setForeground(Color.WHITE);
         boton.setContentAreaFilled(false);
         boton.setBorderPainted(false);
