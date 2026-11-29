@@ -1,8 +1,9 @@
 package modelo;
 
-import contratos.Colisionable;
 import java.awt.Color;
 import java.awt.Graphics2D;
+
+import contratos.Colisionable;
 
 public class Barrera extends EntidadJuego {
 
@@ -65,10 +66,11 @@ public class Barrera extends EntidadJuego {
 
     @Override
     public void alColisionar(Colisionable otro) {
+
         if (!isActiva()) return;
-        
-        if (otro instanceof ProyectilEnemigo) {
-            ProyectilEnemigo disparo = (ProyectilEnemigo) otro;
+
+        if (otro instanceof Proyectil disparo) {
+
             if (disparo.isActiva()) {
                 disparo.destruir();
                 recibirImpacto();

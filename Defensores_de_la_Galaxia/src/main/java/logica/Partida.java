@@ -324,16 +324,20 @@ public class Partida {
 
     private void detectarColisiones() {
 
-        // 1. Colisión del jugador con los Power-Ups que caen
+        // 1. Colisión del jugador con los Power-Ups
         for (PowerUp powerUp : getPowerUps()) {
+
             if (powerUp.isActiva()
                     && powerUp.getLimites().intersects(jugador.getLimites())) {
-            boolean escudoAnterior = jugador.isEscudoActivo();
-            powerUp.alColisionar(jugador);
+
+                boolean escudoAnterior = jugador.isEscudoActivo();
+
+                powerUp.alColisionar(jugador);
 
             if (gestorAudios != null) {
-                gestorAudios.reproducirEfecto("PowerUpTomado.wav");
+                    gestorAudios.reproducirEfecto("PowerUpTomado.wav");
             }
+
             if (!escudoAnterior && jugador.isEscudoActivo()
                     && gestorAudios != null) {
 
@@ -349,55 +353,66 @@ public class Partida {
                 continue;
             }
 
-            // Proyectil del jugador: busca enemigos
-            if (proyectil.getDireccion() == Proyectil.ARRIBA) {
+        // 3. Colisión de proyectiles contra barreras
+        for (Barrera barrera : getBarreras()) {
 
-                for (Enemigo enemigo : getEnemigos()) {
+            if (barrera.isActiva()
+                        && proyectil.getLimites().intersects(barrera.getLimites())) {
 
-                    if (enemigo.isActiva()
-                            && proyectil.getLimites().intersects(enemigo.getLimites())) {
+                    barrera.alColisionar(proyectil);
 
-                        enemigo.recibirDanio(proyectil.getDanio());
-                        proyectil.destruir();
-                        // Comprobar si el enemigo fue destruido
-                        if (!enemigo.isActiva()) {
+                if (!barrera.isActiva() && gestorAudios != null) {
+                        gestorAudios.reproducirEfecto("RoturaBarrera.wav");
+                }
 
-                            // Sumar puntuación
-                            puntuacion += enemigo.getPuntos();
+                break;
+            }
+        }
 
-                        // Sumar puntos y posible caída de Power-Up si el enemigo fue eliminado
+        // Evitar que un proyectil destruido siga causando daño
+        if (!proyectil.isActiva()) {
+            continue;
+        }
+
+        // 4. Proyectil del jugador contra enemigos
+        if (proyectil.getDireccion() == Proyectil.ARRIBA) {
+
+            for (Enemigo enemigo : getEnemigos()) {
+
+                if (enemigo.isActiva()
+                        && proyectil.getLimites().intersects(enemigo.getLimites())) {
+
+                    enemigo.recibirDanio(proyectil.getDanio());
+                    proyectil.destruir();
+
+                    // Comprobar si el enemigo fue destruido
+                    if (!enemigo.isActiva()) {
+
+                        // Sumar puntuación
+                        puntuacion += enemigo.getPuntos();
+
+                        // Probabilidad del 20% de generar un Power-Up
                         if (Math.random() < 0.20) {
 
                             PowerUp nuevoPowerUp = PowerUp.crearAleatorio(
                                 enemigo.getX(), enemigo.getY(), this
                             );
-                                agregarEntidad(nuevoPowerUp);
-                            }
-                        break;
+
+                            agregarEntidad(nuevoPowerUp);
                         }
                     }
-                }
-            }
-
-            // Proyectil enemigo: primero choca contra barreras, luego contra el jugador
-            else if (proyectil.getDireccion() == Proyectil.ABAJO) {
-
-                for (Barrera barrera : getBarreras()) {
-                    if (barrera.isActiva()
-                        && proyectil.getLimites().intersects(barrera.getLimites())) {
-
-                    barrera.alColisionar(proyectil);
-
-                        if (!barrera.isActiva() && gestorAudios != null) {
-                            gestorAudios.reproducirEfecto("RoturaBarrera.wav");
-                        }
 
                     break;
                 }
             }
+        }
 
-                if (proyectil.isActiva()
-                        && proyectil.getLimites().intersects(jugador.getLimites())) {
+        // 5. Proyectil enemigo contra el jugador
+        else if (proyectil.getDireccion() == Proyectil.ABAJO) {
+
+            if (proyectil.isActiva()
+                    && proyectil.getLimites().intersects(jugador.getLimites())) {
+
                     jugador.alColisionar(proyectil);
                     proyectil.destruir();
                 }

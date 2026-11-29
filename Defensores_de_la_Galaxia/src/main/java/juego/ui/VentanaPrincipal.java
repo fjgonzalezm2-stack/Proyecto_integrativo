@@ -39,8 +39,8 @@ public class VentanaPrincipal extends JFrame {
 
     public VentanaPrincipal() {
         setTitle("Defensores de la Galaxia");
-        setSize(800, 600);
-        setLocationRelativeTo(null);
+        setUndecorated(true);
+        setExtendedState(JFrame.MAXIMIZED_BOTH); //Pantalla completa
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         // Creamos el CardLayout
         card = new CardLayout();
@@ -93,6 +93,7 @@ public class VentanaPrincipal extends JFrame {
     }    
     if ("Juego".equals(pantallaActual) && "Pausa".equals(nombre)) {
         gestorAudios.pausarMusicaJuego();
+        gestorAudios.detenerEfectos();
     }
     if ("Confirmacion".equals(nombre)) {
         origenConfirmacion = pantallaActual;
