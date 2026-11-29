@@ -441,6 +441,7 @@ public class Partida {
 
         // Detectar colisiones
         detectarColisiones();
+        detectarColisionKamikazesBarreras();
         detectarColisionJugadorEnemigos();
 
         // Sonido de salud baja
@@ -600,6 +601,29 @@ public class Partida {
 
                     jugador.alColisionar(proyectil);
                     proyectil.destruir();
+                }
+            }
+        }
+    }
+    private void detectarColisionKamikazesBarreras() {
+
+        for (Enemigo enemigo : getEnemigos()) {
+
+            if (enemigo instanceof EnemigoKamikaze kamikaze && kamikaze.isActiva()) {
+
+                for (Barrera barrera : getBarreras()) {
+
+                    if (barrera.isActiva() && kamikaze.getLimites().intersects(barrera.getLimites())) {
+
+                        kamikaze.destruir();
+                        barrera.recibirImpacto();
+
+                        if (!barrera.isActiva() && gestorAudios != null) {
+                            gestorAudios.reproducirEfecto("RoturaBarrera.wav");
+                        }
+
+                        break;
+                    }
                 }
             }
         }
