@@ -24,6 +24,9 @@ public class PanelNombreJugador extends JuegoFondo {
     private JTextField txtNombre;
     private JButton btnComenzar;
     private JButton btnVolver;
+    private JLabel titulo;
+
+    private boolean modoPesadilla = false;
 
     public PanelNombreJugador(VentanaPrincipal ventana) {
 
@@ -34,7 +37,7 @@ public class PanelNombreJugador extends JuegoFondo {
         panel.setLayout(new GridLayout(5, 1, 0, 20));
 
         // Titulo
-        JLabel titulo = new JLabel("NUEVA PARTIDA");
+        titulo = new JLabel("NUEVA PARTIDA");
         titulo.setFont(GestorFuentes.obtenerFuente(36f));
         titulo.setForeground(Color.WHITE);
         titulo.setHorizontalAlignment(SwingConstants.CENTER);
@@ -75,9 +78,30 @@ public class PanelNombreJugador extends JuegoFondo {
         txtNombre.addActionListener(e -> validarNombre(ventana));
 
         btnVolver.addActionListener(e -> {
+
             limpiarNombre();
+            configurarModo(false);
             ventana.mostrarPantalla("Menu");
         });
+    }
+
+    // Configurar el modo de juego
+    public void configurarModo(boolean modoPesadilla) {
+
+        this.modoPesadilla = modoPesadilla;
+
+        if (modoPesadilla) {
+
+            titulo.setText("MODO PESADILLA");
+            titulo.setForeground(new Color(255, 50, 50));
+            btnComenzar.setText("COMENZAR PESADILLA");
+
+        } else {
+
+            titulo.setText("NUEVA PARTIDA");
+            titulo.setForeground(Color.WHITE);
+            btnComenzar.setText("COMENZAR PARTIDA");
+        }
     }
 
     // Crear botones estilo arcade
@@ -120,15 +144,17 @@ public class PanelNombreJugador extends JuegoFondo {
 
         if (nombre.isEmpty()) {
 
-            JOptionPane.showMessageDialog(this,
-                "No se puede dejar el espacio en blanco. Ingrese un nombre válido.",
-                "Advertencia", JOptionPane.WARNING_MESSAGE);
+            JOptionPane.showMessageDialog(this, "No se puede dejar el espacio en blanco. Ingrese un nombre válido.", "Advertencia", JOptionPane.WARNING_MESSAGE);
 
             txtNombre.requestFocusInWindow();
             return;
         }
 
-        ventana.iniciarNuevaPartida(nombre);
+        if (modoPesadilla) {
+            ventana.iniciarPesadilla(nombre);
+        } else {
+            ventana.iniciarNuevaPartida(nombre);
+        }
     }
 
     public void limpiarNombre() {

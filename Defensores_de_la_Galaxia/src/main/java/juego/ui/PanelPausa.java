@@ -78,13 +78,9 @@ public class PanelPausa extends JPanel {
 
         // Eventos
         btnContinuar.addActionListener(e -> ventana.mostrarPantalla("Juego"));
-
-        btnReiniciar.addActionListener(e -> ventana.iniciarNuevaPartida());
-
+        btnReiniciar.addActionListener(e -> ventana.reiniciarPartidaActual());
         btnOpcion.addActionListener(e -> ventana.mostrarPantalla("Opciones"));
-
         btnControles.addActionListener(e -> ventana.mostrarPantalla("Controles"));
-
         btnVolver.addActionListener(e -> ventana.mostrarPantalla("Confirmacion"));
     }
 

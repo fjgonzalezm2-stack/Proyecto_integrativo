@@ -93,6 +93,7 @@ public class VentanaPrincipal extends JFrame {
         nombreJugador = "";
         juego.actualizarNombreJugador("");
         panelNombre.limpiarNombre();
+        panelNombre.configurarModo(false);
     }    
     if ("Juego".equals(pantallaActual) && "Pausa".equals(nombre)) {
         gestorAudios.pausarMusicaJuego();
@@ -123,9 +124,7 @@ public class VentanaPrincipal extends JFrame {
         menu.detenerAnimacion();
     }
     if ("Puntuaciones".equals(nombre)) {
-        panelPuntuaciones.actualizarPuntuaciones(
-        gestorPuntuaciones.getPuntuaciones()
-    );
+        panelPuntuaciones.actualizarPuntuaciones(gestorPuntuaciones.getPuntuaciones(), gestorPuntuaciones.getPuntuacionesPesadilla());
         panelPuntuaciones.iniciarAnimacion();
     } else {
         panelPuntuaciones.detenerAnimacion();
@@ -293,36 +292,51 @@ public class VentanaPrincipal extends JFrame {
 
         guardarPuntuacion();
 
-        nombreJugador = "Pesadilla";
+        panelNombre.configurarModo(true);
+
+        mostrarPantalla("NombreJugador");
+    }
+    public void iniciarPesadilla(String nombre) {
+
+        guardarPuntuacion();
+
+        nombreJugador = nombre;
 
         juego.reiniciarPesadilla();
         juego.actualizarNombreJugador(nombreJugador);
 
-        partidaActiva = false;
+        partidaActiva = true;
 
         gestorAudios.reiniciarMusicaJuego();
 
         mostrarPantalla("Juego");
     }
-    public void mostrarDerrotaPesadilla() {
+    public void reiniciarPartidaActual() {
 
-        pantallaPesadilla.actualizarResultados(
-            juego.getPuntuacion(),
-            juego.getOleadaActual() - 1
-        );
+        if (juego.getNivelActual() == 4) {
+        iniciarPesadilla(nombreJugador);
+        } else if (!partidaActiva) {
+            iniciarPartidaConCodigo(juego.getNivelActual());
+        } else {
+            iniciarNuevaPartida();
+        }
+    }
+    public void mostrarDerrotaPesadilla() {
+        guardarPuntuacion();
+        pantallaPesadilla.actualizarResultados(juego.getPuntuacion(), juego.getOleadaActual() - 1);
         mostrarPantalla("Pesadilla");
     }
     public void guardarPuntuacion() {
 
-    if (partidaActiva && !nombreJugador.isEmpty()) {
+        if (partidaActiva && !nombreJugador.isEmpty()) {
+            if (juego.getNivelActual() == 4) {
+                gestorPuntuaciones.registrarPuntuacionPesadilla(nombreJugador, juego.getPuntuacion(), juego.getOleadaActual() - 1);
 
-        gestorPuntuaciones.registrarPuntuacion(
-            nombreJugador,
-            juego.getPuntuacion(),
-            juego.getNivelActual()
-        );
+            } else {
 
-        partidaActiva = false;
+                gestorPuntuaciones.registrarPuntuacion(nombreJugador, juego.getPuntuacion(), juego.getNivelActual());
+            }
+            partidaActiva = false;
         }
     }
     private void configurarTeclas() {
