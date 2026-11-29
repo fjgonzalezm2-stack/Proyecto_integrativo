@@ -7,13 +7,10 @@ package modelo;
 import contratos.EfectoPowerUp;
 import logica.Partida;
 
-public class EfectoEscudo implements EfectoPowerUp {
-
-    
-    public static final int DURACION_ESCUDO_TICKS = 300;
+public class EfectoEmpuje implements EfectoPowerUp {
 
     @Override
     public void aplicar(Jugador jugador, Partida partida) {
-        jugador.activarEscudo(DURACION_ESCUDO_TICKS);
+        partida.empujarEnemigosInicio();
     }
 }

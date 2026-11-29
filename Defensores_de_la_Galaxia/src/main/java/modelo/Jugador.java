@@ -22,6 +22,8 @@ public class Jugador extends EntidadJuego implements Disparador {
     private int tiempoEscudo;
     private boolean disparoDoble;
     private int tiempoDisparoDoble;
+    private boolean velocidadAumentada;
+    private int tiempoVelocidad;
     private AnimacionSprite sprite;
     private AnimacionSprite spriteEscudo;
     private int contadorAnimacion;
@@ -44,11 +46,13 @@ public class Jugador extends EntidadJuego implements Disparador {
     }
     
     public void moverIzquierda() {
-        setX(Math.max(0, getX() - velocidad));
+        double velActual = velocidadAumentada ? velocidad * 1.4 : velocidad;
+        setX(Math.max(0, getX() - velActual));
     }
 
     public void moverDerecha() {
-        setX(Math.min(getAnchoJuegoActual() - getAncho(), getX() + velocidad));
+        double velActual = velocidadAumentada ? velocidad * 1.4 : velocidad;
+        setX(Math.min(getAnchoJuegoActual() - getAncho(), getX() + velActual));
     }
 
     @Override
@@ -66,6 +70,12 @@ public class Jugador extends EntidadJuego implements Disparador {
             tiempoDisparoDoble--;
             if (tiempoDisparoDoble <= 0) {
                 disparoDoble = false;
+            }
+        }
+        if (velocidadAumentada) {
+            tiempoVelocidad--;
+            if (tiempoVelocidad <= 0) {
+                velocidadAumentada = false;
             }
         }
         contadorAnimacion++;
@@ -146,6 +156,11 @@ public class Jugador extends EntidadJuego implements Disparador {
         tiempoDisparoDoble = duracion;
     }
 
+    public void activarVelocidadDoble(int duracion) {
+        velocidadAumentada = true;
+        tiempoVelocidad = duracion;
+    }
+
     public int getVidas() {
         return vidas;
     }
@@ -160,5 +175,9 @@ public class Jugador extends EntidadJuego implements Disparador {
 
     public boolean isDisparoDoble() {
         return disparoDoble;
+    }
+
+    public boolean isVelocidadAumentada() {
+        return velocidadAumentada;
     }
 }

@@ -376,8 +376,7 @@ public class GestorNiveles {
                 double y = 40 + fila * 75;
                 if (random.nextBoolean()) {
                     EnemigoBasico basico =
-                        new EnemigoBasico(calcularInicioFormacion(8) + 4 * 80,     
-                        40, 0.0015);
+                        new EnemigoBasico(x, y, 0.0015);
 
                     basico.setColumna(columna);
                     enemigos.add(basico);

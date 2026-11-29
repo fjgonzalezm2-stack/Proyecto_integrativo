@@ -7,10 +7,12 @@ package modelo;
 import contratos.EfectoPowerUp;
 import logica.Partida;
 
-public class EfectoVida implements EfectoPowerUp {
+public class EfectoVelocidad implements EfectoPowerUp {
+
+    public static final int DURACION_VELOCIDAD_TICKS = 480;
 
     @Override
     public void aplicar(Jugador jugador, Partida partida) {
-        jugador.ganarVida();
+        jugador.activarVelocidadDoble(DURACION_VELOCIDAD_TICKS);
     }
 }

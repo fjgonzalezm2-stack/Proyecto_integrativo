@@ -192,6 +192,25 @@ public class Partida {
             }
         }
     }
+    public void empujarEnemigosInicio() {
+        double minY = Double.MAX_VALUE;
+
+        for (Enemigo enemigo : getEnemigos()) {
+            if (enemigo.isActiva() && enemigo.isEnFormacion()) {
+                minY = Math.min(minY, enemigo.getY());
+            }
+        }
+
+        if (minY != Double.MAX_VALUE && minY > 40) {
+            double retroceso = minY - 40;
+
+            for (Enemigo enemigo : getEnemigos()) {
+                if (enemigo.isActiva() && enemigo.isEnFormacion()) {
+                    enemigo.setY(enemigo.getY() - retroceso);
+                }
+            }
+        }
+    }
     private void generarKamikaze(int columna) {
         int columnas = getNivelActual() == 1 ? 6 : 8;
 

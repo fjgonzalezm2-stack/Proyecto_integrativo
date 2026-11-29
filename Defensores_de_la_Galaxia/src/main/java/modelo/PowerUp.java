@@ -13,7 +13,9 @@ public enum Tipo {
         VIDA,
         ESCUDO,
         BARRERA,
-        DISPARO_DOBLE
+        DISPARO_DOBLE,
+        EMPUJE,
+        VELOCIDAD
     }
 
     private static final int TAMANO_PIXEL = 2; // 12 * 2 = 24x24 px
@@ -85,6 +87,36 @@ public enum Tipo {
         {0, 0, 1, 1, 0, 0, 0, 0, 1, 1, 0, 0},
         {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
     };
+    
+    private static final int[][] ICONO_EMPUJE = {
+        {0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0},
+        {0, 0, 0, 0, 1, 3, 3, 1, 0, 0, 0, 0},
+        {0, 0, 0, 1, 3, 2, 2, 3, 1, 0, 0, 0},
+        {0, 0, 1, 2, 2, 2, 2, 2, 2, 1, 0, 0},
+        {0, 1, 2, 2, 1, 2, 2, 1, 2, 2, 1, 0},
+        {1, 2, 2, 1, 0, 1, 1, 0, 1, 2, 2, 1},
+        {0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0},
+        {0, 0, 0, 1, 1, 3, 3, 1, 1, 0, 0, 0},
+        {0, 0, 1, 2, 2, 2, 2, 2, 2, 1, 0, 0},
+        {0, 1, 2, 2, 1, 1, 1, 1, 2, 2, 1, 0},
+        {0, 0, 1, 1, 0, 0, 0, 0, 1, 1, 0, 0},
+        {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+    };
+
+    private static final int[][] ICONO_VELOCIDAD = {
+        {0, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0},
+        {0, 0, 0, 0, 1, 3, 3, 2, 1, 0, 0, 0},
+        {0, 0, 0, 1, 3, 2, 2, 1, 0, 0, 0, 0},
+        {0, 0, 1, 3, 2, 2, 1, 0, 0, 0, 0, 0},
+        {0, 1, 2, 2, 2, 2, 1, 1, 1, 1, 0, 0},
+        {0, 1, 1, 1, 1, 2, 2, 2, 2, 1, 0, 0},
+        {0, 0, 0, 0, 1, 2, 2, 2, 1, 0, 0, 0},
+        {0, 0, 0, 1, 2, 2, 2, 1, 0, 0, 0, 0},
+        {0, 0, 1, 2, 2, 1, 1, 0, 0, 0, 0, 0},
+        {0, 0, 1, 2, 1, 0, 0, 0, 0, 0, 0, 0},
+        {0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0},
+        {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+    };
 
     public PowerUp(double x, double y, Tipo tipo, EfectoPowerUp efecto, Partida partida) {
         super(x, y, 12 * TAMANO_PIXEL, 12 * TAMANO_PIXEL);
@@ -104,8 +136,12 @@ public enum Tipo {
             case BARRERA:
                 return new PowerUp(x, y, Tipo.BARRERA, new EfectoBarrera(), partida);
             case DISPARO_DOBLE:
-            default:
                 return new PowerUp(x, y, Tipo.DISPARO_DOBLE, new EfectoDisparoDoble(), partida);
+            case EMPUJE:
+                return new PowerUp(x, y, Tipo.EMPUJE, new EfectoEmpuje(), partida);
+            case VELOCIDAD:
+            default:
+                return new PowerUp(x, y, Tipo.VELOCIDAD, new EfectoVelocidad(), partida);
         }
     }
 
@@ -127,6 +163,7 @@ public enum Tipo {
         Color colorPrincipal;
         Color colorBrillo;
 
+        // Dentro de dibujar(Graphics2D g):
         switch (tipo) {
             case VIDA:
                 matriz = ICONO_VIDA;
@@ -144,10 +181,20 @@ public enum Tipo {
                 colorBrillo = new Color(170, 255, 170);
                 break;
             case DISPARO_DOBLE:
-            default:
                 matriz = ICONO_DISPARO_DOBLE;
                 colorPrincipal = new Color(255, 190, 0);
                 colorBrillo = new Color(255, 245, 160);
+                break;
+            case EMPUJE:
+                matriz = ICONO_EMPUJE;
+                colorPrincipal = new Color(200, 50, 255);
+                colorBrillo = new Color(240, 170, 255);
+                break;
+            case VELOCIDAD:
+            default:
+                matriz = ICONO_VELOCIDAD;
+                colorPrincipal = new Color(255, 110, 0);
+                colorBrillo = new Color(255, 220, 130);
                 break;
         }
 
