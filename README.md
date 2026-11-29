@@ -1,6 +1,6 @@
 # Defensores de la Galaxia
 ## Descripción
-Videojuego arcade inspirado en Space Invaders, desarrollado en Java Swing como parte del Proyecto Integrativo de Ingeniería Informática.
+Videojuego arcade inspirado en Space Invaders, desarrollado en Java swing como parte del proyecto integrativo de ingeniería informática.
 El objetivo es controlar una nave espacial, superar las oleadas de enemigos y derrotar al jefe final.
 ## Requisitos
 - Java 21 o superior.
