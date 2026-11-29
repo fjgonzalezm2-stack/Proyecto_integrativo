@@ -36,7 +36,8 @@ public class Partida {
     private EstadoJefe estadoJefe = EstadoJefe.COMBATE;
     private boolean refuerzosAmarillos;
     private boolean refuerzosRojos;
-    private int faseRefuerzos;   
+    private int faseRefuerzos;
+    private int resistenciaMaximaJefe;   
     public Partida() {
         jugador = new Jugador(
             (EntidadJuego.getAnchoJuegoActual() - 64) / 2.0,440
@@ -65,8 +66,20 @@ public class Partida {
     public boolean isModoPesadilla() {
         return gestorNiveles.isModoPesadilla();
     }
-    private void cargarNivel() {
+    private void configurarJefe() {
+        jefeFinal = null;
+        estadoJefe = EstadoJefe.COMBATE;
+        refuerzosAmarillos = false;
+        refuerzosRojos = false;
+        faseRefuerzos = 0;
+        resistenciaMaximaJefe = 0;
 
+        if (gestorNiveles.esJefeAvanzado() && !getEnemigos().isEmpty()) {
+            jefeFinal = getEnemigos().get(0);
+            resistenciaMaximaJefe = jefeFinal.getResistencia();
+        }
+    }
+    private void cargarNivel() {
         entidades.clear();
         agregarEntidad(jugador);
 
@@ -74,26 +87,16 @@ public class Partida {
 
         cantidadInicialEnemigos = getEnemigos().size();
 
-        // Reiniciar los estados del jefe
-        jefeFinal = null;
-        estadoJefe = EstadoJefe.COMBATE;
-        refuerzosAmarillos = false;
-        refuerzosRojos = false;
-        faseRefuerzos = 0;
-
-        // Identificar al jefe final del nivel 3
-        if (getNivelActual() == 3 && !getEnemigos().isEmpty()) {
-            jefeFinal = getEnemigos().get(0);
-        }
+        configurarJefe();
 
         if (getNivelActual() == 1) {
             cantidadColumnas = 6;
-
         } else if (getNivelActual() == 2 || isModoPesadilla()) {
             cantidadColumnas = 8;
         } else {
             cantidadColumnas = 0;
         }
+
         columnasUtilizadas = new boolean[cantidadColumnas];
         configurarColumnas();
     }
@@ -332,13 +335,13 @@ public class Partida {
 
         case COMBATE:
 
-            if (jefeFinal.getResistencia() <= 30 && !refuerzosAmarillos) {
+            if (jefeFinal.getResistencia() <= resistenciaMaximaJefe * (10.0 / 15) && !refuerzosAmarillos) {
 
                 refuerzosAmarillos = true;
                 faseRefuerzos = 2;
                 estadoJefe = EstadoJefe.RETIRADA;
 
-            } else if (jefeFinal.getResistencia() <= 12 && !refuerzosRojos) {
+            } else if (jefeFinal.getResistencia() <= resistenciaMaximaJefe * (4.0 / 15) && !refuerzosRojos) {
 
                 refuerzosRojos = true;
                 faseRefuerzos = 3;
@@ -464,7 +467,7 @@ public class Partida {
         // Comprobar derrota y transiciones
         if (jugador.sinVidas()) {
             partidaTerminada = true;
-        } else if (getNivelActual() == 3) {
+        } else if (jefeFinal != null && jefeFinal.isActiva()) {
             actualizarEstadoJefe();
         } else if (getEnemigos().isEmpty() && gestorNiveles.hayMasOleadas()) {
             cargarSiguienteOleada();
@@ -734,17 +737,21 @@ public class Partida {
     }
 
     private void cargarSiguienteOleada() {
-
         gestorNiveles.siguienteOleada();
 
         entidades.removeAll(getProyectiles());
 
-        List<Enemigo> nuevosEnemigos =
-            gestorNiveles.cargarNivel(jugador);
+        List<Enemigo> nuevosEnemigos = gestorNiveles.cargarNivel(jugador);
 
         entidades.addAll(nuevosEnemigos);
 
         cantidadInicialEnemigos = nuevosEnemigos.size();
+
+        configurarJefe();
+
+        if (isModoPesadilla()) {
+            cantidadColumnas = 8;
+        }
 
         columnasUtilizadas = new boolean[cantidadColumnas];
 

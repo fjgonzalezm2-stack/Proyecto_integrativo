@@ -246,9 +246,13 @@ public class GestorNiveles {
 
         return enemigos;
     }
+    public boolean esJefeAvanzado() {
+        return nivelActual == 3 || (modoPesadilla && oleadaActual % 10 == 0);
+    }
     private Enemigo crearJefe() {
 
-        final int resistenciaMaxima = modoPesadilla ? Math.min(15 + (oleadaActual / 5) * 5, 60) : 45;
+        final int resistenciaMaxima = !modoPesadilla ? 45 : esJefeAvanzado() 
+        ? Math.min(45 + (oleadaActual / 10 - 1) * 5, 90) : Math.min(15 + (oleadaActual / 5) * 5, 60);
         return new Enemigo(
                 (EntidadJuego.getAnchoJuegoActual() - 128) / 2.0,
                 60, 128, 500,
