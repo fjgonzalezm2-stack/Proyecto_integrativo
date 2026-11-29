@@ -1,0 +1,29 @@
+package modelo;
+
+import java.awt.Color;
+import java.awt.Graphics2D;
+
+import contratos.Colisionable;
+
+/** Disparo de los enemigos, baja en linea recta. */
+public class ProyectilEnemigo extends Proyectil {
+
+    public ProyectilEnemigo(double x, double y) {
+        this(x, y, 5);
+    }
+
+    public ProyectilEnemigo(double x, double y, double velocidad) {
+        super(x, y, 6, 14, ABAJO, velocidad, 1);
+    }
+
+    @Override
+    public void dibujar(Graphics2D g) {
+        g.setColor(Color.CYAN);
+        g.fillRect((int) getX(), (int) getY(), getAncho(), getAlto());
+    }
+
+    @Override
+    public void alColisionar(Colisionable otro) {
+        destruir();
+    }
+}
