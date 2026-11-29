@@ -53,6 +53,15 @@ public class PanelHud extends JPanel {
     }
     public void actualizarOleada(int nivel, int oleada) {
 
+        if (nivel == 4) {
+
+            lblNivel.setText("PESADILLA | Oleada: " + oleada);
+            lblNivel.setForeground(Color.RED);
+            return;
+        }
+
+        lblNivel.setForeground(Color.GREEN);
+
         int totalOleadas = 2;
 
         if (nivel == 3) {

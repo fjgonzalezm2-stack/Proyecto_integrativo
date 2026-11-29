@@ -86,7 +86,10 @@ public class PanelCodigos extends JuegoFondo {
                 limpiarCampos();
                 ventana.iniciarPartidaConCodigo(3);
                 break;
-
+            case "Pesadilla":
+                limpiarCampos();
+                ventana.iniciarPesadilla();
+                break;
             default:
                 mensaje.setText("Código incorrecto");
                 break;

@@ -28,6 +28,7 @@ public class VentanaPrincipal extends JFrame {
     private PanelNombreJugador panelNombre;
     private PanelPuntuaciones panelPuntuaciones;
     private PanelCodigos codigos;
+    private PantallaPesadilla pantallaPesadilla;
     private GestorPuntuaciones gestorPuntuaciones = new GestorPuntuaciones();
     private boolean partidaActiva = false;
     private String nombreJugador = "";
@@ -58,6 +59,7 @@ public class VentanaPrincipal extends JFrame {
         PantallaDerrota derrota = new PantallaDerrota(this);
         PantallaVictoria victoria = new PantallaVictoria(this);
         PantallaVictoriaFinal victoriaFinal = new PantallaVictoriaFinal(this);
+        pantallaPesadilla = new PantallaPesadilla(this);
         // Pantalla del juego con fondo animado
         juego = new PanelJuego(this);
         
@@ -75,6 +77,7 @@ public class VentanaPrincipal extends JFrame {
         pnlPrincipal.add(derrota, "Derrota");
         pnlPrincipal.add(victoria, "Victoria");
         pnlPrincipal.add(victoriaFinal, "VictoriaFinal");
+        pnlPrincipal.add(pantallaPesadilla, "Pesadilla");
         add(pnlPrincipal);
         configurarTeclas();
         mostrarPantalla("Menu");
@@ -203,6 +206,9 @@ public class VentanaPrincipal extends JFrame {
         case "VictoriaFinal":
             gestorAudios.reproducirMusica("victoriaFinal.wav");
             break;
+        case "Pesadilla":
+            gestorAudios.reproducirMusica("gameOver.wav");
+            break;
         }
     }
     private void reproducirMusicaNivel() {
@@ -218,8 +224,11 @@ public class VentanaPrincipal extends JFrame {
         case 3:
             gestorAudios.reproducirMusica("jefe.wav");
             break;
+        case 4:
+            gestorAudios.reproducirMusica("pesadilla.wav");
+            break;
+        }
     }
-}
     public GestorAudios getGestorAudios() {
         return gestorAudios;
     }
@@ -279,6 +288,29 @@ public class VentanaPrincipal extends JFrame {
         gestorAudios.reiniciarMusicaJuego();
 
         mostrarPantalla("Juego");
+    }
+    public void iniciarPesadilla() {
+
+        guardarPuntuacion();
+
+        nombreJugador = "Pesadilla";
+
+        juego.reiniciarPesadilla();
+        juego.actualizarNombreJugador(nombreJugador);
+
+        partidaActiva = false;
+
+        gestorAudios.reiniciarMusicaJuego();
+
+        mostrarPantalla("Juego");
+    }
+    public void mostrarDerrotaPesadilla() {
+
+        pantallaPesadilla.actualizarResultados(
+            juego.getPuntuacion(),
+            juego.getOleadaActual() - 1
+        );
+        mostrarPantalla("Pesadilla");
     }
     public void guardarPuntuacion() {
 

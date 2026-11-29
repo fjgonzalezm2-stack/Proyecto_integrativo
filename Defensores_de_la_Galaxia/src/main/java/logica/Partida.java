@@ -46,10 +46,16 @@ public class Partida {
         gestorNiveles.setNivelActual(nivel);
         cargarNivel();
     }
+    public void iniciarPesadilla() {
+        gestorNiveles.activarModoPesadilla();
+        cargarNivel();
+    }
+
+    public boolean isModoPesadilla() {
+        return gestorNiveles.isModoPesadilla();
+    }
     private void cargarNivel() {
-
         entidades.clear();
-
         agregarEntidad(jugador);
 
         entidades.addAll(gestorNiveles.cargarNivel(jugador));
@@ -58,13 +64,15 @@ public class Partida {
 
         if (getNivelActual() == 1) {
             cantidadColumnas = 6;
-        } else if (getNivelActual() == 2) {
+
+        } else if (getNivelActual() == 2 || isModoPesadilla()) {
             cantidadColumnas = 8;
+
         } else {
             cantidadColumnas = 0;
         }
-
         columnasUtilizadas = new boolean[cantidadColumnas];
+        configurarColumnas();
     }
     public void siguienteNivel() {
         if (gestorNiveles.hayMasNiveles()) {
@@ -80,21 +88,27 @@ public class Partida {
         double velocidadBase = 1.0;
 
         if (getNivelActual() == 1 && getOleadaActual() == 2) {
-        velocidadBase = 1.2;
+            velocidadBase = 1.2;
         }
 
         if (getNivelActual() == 2) {
             velocidadBase = 1.3;
 
-        if (getOleadaActual() == 2) {
-            velocidadBase = 1.5;
+            if (getOleadaActual() == 2) {
+                velocidadBase = 1.5;
+            }
         }
-    }
 
-    double velocidad = velocidadBase * (1 + progreso * 0.5);
+        if (isModoPesadilla()) {
+            velocidadBase = Math.min(
+                1.5 + (getOleadaActual() - 1) * 0.1, 4.0
+            );
+        }
 
-    for (Enemigo enemigo : getEnemigos()) {
-        if (enemigo.isActiva() && enemigo.isEnFormacion()) {
+        double velocidad = velocidadBase * (1 + progreso * 0.5);
+
+        for (Enemigo enemigo : getEnemigos()) {
+            if (enemigo.isActiva() && enemigo.isEnFormacion()) {
                 enemigo.setVelocidad(velocidad);
             }
         }
@@ -110,32 +124,46 @@ public class Partida {
             frecuenciaBase = 250;
         }
 
-        if (getNivelActual() == 2) {
-            probabilidadBase = 0.0012;
-            frecuenciaBase = 220;
+            if (getNivelActual() == 2) {
+                probabilidadBase = 0.0012;
+                frecuenciaBase = 220;
 
-        if (getOleadaActual() == 2) {
-            probabilidadBase = 0.0015;
-            frecuenciaBase = 180;
+            if (getOleadaActual() == 2) {
+                probabilidadBase = 0.0015;
+                frecuenciaBase = 180;
+            }
         }
-    }
 
-    for (Enemigo enemigo : getEnemigos()) {
+        // Dificultad exclusiva de Pesadilla
+        if (isModoPesadilla()) {
 
-        if (enemigo instanceof EnemigoBasico basico) {
-
-            basico.setProbabilidadDisparo(
-                probabilidadBase * (1 + progreso)
+            probabilidadBase = Math.min(
+                0.0015 + (getOleadaActual() - 1) * 0.0002,
+                0.006
             );
 
-        } else if (enemigo instanceof EnemigoTirador tirador) {
-
-            tirador.setFrecuenciaDisparo(
-                (int) (frecuenciaBase / (1 + progreso))
+            frecuenciaBase = Math.max(
+                180 - (getOleadaActual() - 1) * 5,
+                45
             );
         }
+
+        for (Enemigo enemigo : getEnemigos()) {
+
+            if (enemigo instanceof EnemigoBasico basico) {
+
+                basico.setProbabilidadDisparo(
+                    probabilidadBase * (1 + progreso)
+                );
+
+            } else if (enemigo instanceof EnemigoTirador tirador) {
+
+                tirador.setFrecuenciaDisparo(
+                    (int) (frecuenciaBase / (1 + progreso))
+                );
+            }
+        }
     }
-}
     private void moverFormacion() {
 
         boolean tocaBorde = false;
@@ -249,7 +277,8 @@ public class Partida {
         boolean escudoAnterior = jugador.isEscudoActivo();
 
         // Controlar movimiento de la formación
-        if (getNivelActual() == 1 || getNivelActual() == 2) {
+        if (getNivelActual() == 1 || getNivelActual() == 2
+            || (isModoPesadilla() && getOleadaActual() % 5 != 0)) {
 
             actualizarVelocidadEnemigos();
             actualizarDisparosEnemigos();
@@ -297,7 +326,8 @@ public class Partida {
         entidades.removeIf(entidad -> !entidad.isActiva());
 
         // Detectar columnas vacías
-        if (getNivelActual() == 2) {
+        if (getNivelActual() == 2  
+                || (isModoPesadilla() && getOleadaActual() % 5 != 0)) {
             detectarColumnasVacias();
         }
         // Comprobar derrota
@@ -530,18 +560,38 @@ public class Partida {
 
         gestorNiveles.siguienteOleada();
 
-        // Eliminar los proyectiles de la oleada anterior
         entidades.removeAll(getProyectiles());
 
-        // Incorporar los nuevos enemigos
         List<Enemigo> nuevosEnemigos =
             gestorNiveles.cargarNivel(jugador);
 
         entidades.addAll(nuevosEnemigos);
 
-        // Reiniciar el control de la formación
         cantidadInicialEnemigos = nuevosEnemigos.size();
+
         columnasUtilizadas = new boolean[cantidadColumnas];
+
+        configurarColumnas();
+    }
+    private void configurarColumnas() {
+
+        if (!isModoPesadilla()) {
+            return;
+        }
+
+        for (int columna = 0; columna < cantidadColumnas; columna++) {
+
+            boolean ocupada = false;
+
+            for (Enemigo enemigo : getEnemigos()) {
+
+                if (enemigo.getColumna() == columna) {
+                    ocupada = true;
+                    break;
+                }
+            }
+            columnasUtilizadas[columna] = !ocupada;
+        }
     }
     public boolean isDerrotaPorInvasion() {
         return derrotaPorInvasion;

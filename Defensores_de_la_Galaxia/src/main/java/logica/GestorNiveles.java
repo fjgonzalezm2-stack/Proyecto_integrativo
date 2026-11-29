@@ -4,6 +4,7 @@ import java.awt.Color;
 import java.awt.Graphics2D;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
 
 import contratos.EstrategiaMovimiento;
 import juego.pruebajuego.TipoSprite;
@@ -18,10 +19,13 @@ public class GestorNiveles {
 
     private int nivelActual;
     private int oleadaActual;
+    private boolean modoPesadilla;
+    private final Random random = new Random();
 
     public GestorNiveles() {
         nivelActual = 1;
         oleadaActual = 1;
+        modoPesadilla = false;
     }
 
     public List<Enemigo> cargarNivel(Jugador jugador) {
@@ -186,146 +190,208 @@ public class GestorNiveles {
 
             case 3:
 
-                enemigos.add(new Enemigo(336, 60, 128, 500, 15, 2, TipoSprite.EN_JEFE) {
-                    private int contadorDisparo = 0;
-                    private int fase = 1;
-                    private int frecuenciaDisparo = 90;
+            enemigos.add(crearJefe());
 
-                    // Controlar las fases del jefe final
-                    private void actualizarFase() {
+            break;
 
-                        if (getResistencia() > 10) {
+        case 4:
 
-                            fase = 1;
-                            setVelocidad(2);
-                            frecuenciaDisparo = 90;
-
-                        } else if (getResistencia() > 4) {
-
-                            fase = 2;
-                            setVelocidad(3);
-                            frecuenciaDisparo = 60;
-
-                        } else {
-
-                            fase = 3;
-                            setVelocidad(4);
-                            frecuenciaDisparo = 35;
-                        }
-
-                        if (contadorDisparo > frecuenciaDisparo) {
-                        contadorDisparo = frecuenciaDisparo;
-                        }
-                    }
-
-                    @Override
-                    public void actualizar() {
-
-                        actualizarFase();
-
-                        if (tocaBorde()) {
-                            invertirDireccion();
-                        }
-
-                        moverYAnimar();
-
-                        if (contadorDisparo > 0) {
-                            contadorDisparo--;
-                        }
-                    }
-
-                    @Override
-                    public void dibujar(Graphics2D g) {
-
-                        dibujarSprite(g, Color.RED);
-
-                        int x = (int) getX();
-                        int y = (int) getY() - 15;
-
-                        int anchoBarra = getAncho();
-                        int altoBarra = 8;
-
-                        double porcentaje = getResistencia() / 15.0;
-
-                        // Fondo de la barra
-                        g.setColor(Color.DARK_GRAY);
-                        g.fillRect(x, y, anchoBarra, altoBarra);
-
-                        // Color segun la resistencia
-                        if (getResistencia() > 10) {
-                            g.setColor(Color.GREEN);
-                        } else if (getResistencia() > 4) {
-                            g.setColor(Color.YELLOW);
-                        } else {
-                            g.setColor(Color.RED);
-                        }
-
-                        // Vida restante
-                        g.fillRect(x, y,
-                            (int) (anchoBarra * porcentaje), altoBarra);
-
-                        // Borde de la barra
-                        g.setColor(Color.WHITE);
-                        g.drawRect(x, y, anchoBarra, altoBarra);
-                    }
-
-                    @Override
-                    public List<Proyectil> disparar() {
-
-                        List<Proyectil> disparos = new ArrayList<>();
-
-                        if (contadorDisparo == 0) {
-
-                            double x = getX() + getAncho() / 2 - 3;
-                            double y = getY() + getAlto();
-
-                            // Fase 1: disparo individual
-                            if (fase == 1) {
-
-                                disparos.add(
-                                    new ProyectilEnemigo(x, y, 7)
-                                );
-
-                            // Fase 2: disparo doble
-                            } else if (fase == 2) {
-
-                                disparos.add(
-                                    new ProyectilEnemigo(x - 30, y, 8)
-                                );
-
-                                disparos.add(
-                                    new ProyectilEnemigo(x + 30, y, 8)
-                                );
-
-                            // Fase 3: disparo triple
-                            } else {
-
-                                disparos.add(
-                                    new ProyectilEnemigo(x - 40, y, 9)
-                                );
-
-                                disparos.add(
-                                    new ProyectilEnemigo(x, y, 9)
-                                );
-
-                                disparos.add(
-                                    new ProyectilEnemigo(x + 40, y, 9)
-                                );
-                            }
-
-                            contadorDisparo = frecuenciaDisparo;
-                        }
-
-                        return disparos;
-                    }
-                });
+            if (oleadaActual % 5 == 0) {
+                enemigos.add(crearJefe());
+            } else {
+                enemigos.addAll(generarEnemigosPesadilla());
+            }
 
                 break;
 
             default:
                 break;
         }
+        return enemigos;
+    }
+    private Enemigo crearJefe() {
 
+        final int resistenciaMaxima = modoPesadilla
+            ? Math.min(15 + (oleadaActual / 5) * 5, 60)
+            : 15;
+
+        return new Enemigo(336, 60, 128, 500,
+            resistenciaMaxima, 2, TipoSprite.EN_JEFE) {
+
+            private int contadorDisparo = 0;
+            private int fase = 1;
+            private int frecuenciaDisparo = 90;
+
+            // Controlar las fases del jefe final
+            private void actualizarFase() {
+
+                if (getResistencia() > resistenciaMaxima * (10.0 / 15)) {
+
+                    fase = 1;
+                    setVelocidad(2);
+                    frecuenciaDisparo = 90;
+
+                } else if (getResistencia() > resistenciaMaxima * (4.0 / 15)) {
+
+                    fase = 2;
+                    setVelocidad(3);
+                    frecuenciaDisparo = 60;
+                } else {
+                    fase = 3;
+                    setVelocidad(4);
+                    frecuenciaDisparo = 35;
+                }
+
+                 if (contadorDisparo > frecuenciaDisparo) {
+                    contadorDisparo = frecuenciaDisparo;
+                }
+            }
+            @Override
+            public void actualizar() {
+
+                actualizarFase();
+
+                if (tocaBorde()) {
+                    invertirDireccion();
+                }
+                moverYAnimar();
+
+                if (contadorDisparo > 0) {
+                    contadorDisparo--;
+                }
+            }
+
+            @Override
+            public void dibujar(Graphics2D g) {
+
+                dibujarSprite(g, Color.RED);
+
+                int x = (int) getX();
+                int y = (int) getY() - 15;
+
+                int anchoBarra = getAncho();
+                int altoBarra = 8;
+
+                double porcentaje =
+                    (double) getResistencia() / resistenciaMaxima;
+
+                // Fondo de la barra
+                g.setColor(Color.DARK_GRAY);
+                g.fillRect(x, y, anchoBarra, altoBarra);
+
+                // Color según la resistencia
+                if (getResistencia() > resistenciaMaxima * (10.0 / 15)) {
+
+                    g.setColor(Color.GREEN);
+
+                } else if (getResistencia() > resistenciaMaxima * (4.0 / 15)) {
+
+                    g.setColor(Color.YELLOW);
+
+                } else {
+
+                    g.setColor(Color.RED);
+                }
+
+                // Vida restante
+                g.fillRect(x, y,
+                    (int) (anchoBarra * porcentaje), altoBarra);
+
+                // Borde de la barra
+                g.setColor(Color.WHITE);
+                g.drawRect(x, y, anchoBarra, altoBarra);
+            }
+
+            @Override
+            public List<Proyectil> disparar() {
+
+                List<Proyectil> disparos = new ArrayList<>();
+
+                if (contadorDisparo == 0) {
+
+                    double x = getX() + getAncho() / 2 - 3;
+                    double y = getY() + getAlto();
+
+                    // Fase 1: disparo individual
+                    if (fase == 1) {
+
+                        disparos.add(
+                            new ProyectilEnemigo(x, y, 7)
+                        );
+
+                    // Fase 2: disparo doble
+                    } else if (fase == 2) {
+
+                        disparos.add(
+                            new ProyectilEnemigo(x - 30, y, 8)
+                        );
+
+                        disparos.add(
+                            new ProyectilEnemigo(x + 30, y, 8)
+                        );
+
+                    // Fase 3: disparo triple
+                    } else {
+
+                        disparos.add(
+                            new ProyectilEnemigo(x - 40, y, 9)
+                        );
+
+                        disparos.add(
+                            new ProyectilEnemigo(x, y, 9)
+                        );
+
+                        disparos.add(
+                            new ProyectilEnemigo(x + 40, y, 9)
+                        );
+                    }
+                    contadorDisparo = frecuenciaDisparo;
+                }
+                return disparos;
+            }
+        };
+    }
+    private List<Enemigo> generarEnemigosPesadilla() {
+
+        List<Enemigo> enemigos = new ArrayList<>();
+
+        for (int fila = 0; fila < 3; fila++) {
+
+            for (int columna = 0; columna < 8; columna++) {
+
+                // Probabilidad de dejar un espacio vacío
+                if (random.nextDouble() < 0.25) {
+                    continue;
+                }
+                double x = 50 + columna * 80;
+                double y = 40 + fila * 75;
+                if (random.nextBoolean()) {
+                    EnemigoBasico basico =
+                        new EnemigoBasico(x, y, 0.0015);
+
+                    basico.setColumna(columna);
+                    enemigos.add(basico);
+                } else {
+                    EnemigoTirador tirador =
+                        new EnemigoTirador(x, y, 180);
+                    tirador.setEstrategiaMovimiento(
+                        EstrategiaMovimiento.horizontal()
+                    );
+
+                    tirador.setColumna(columna);
+                    enemigos.add(tirador);
+                }
+            }
+        }
+
+        // Evitar una oleada completamente vacía
+        if (enemigos.isEmpty()) {
+            EnemigoBasico basico =
+                new EnemigoBasico(370, 40, 0.0015);
+
+            basico.setColumna(4);
+            enemigos.add(basico);
+        }
         return enemigos;
     }
     public int getNivelActual() {
@@ -334,15 +400,24 @@ public class GestorNiveles {
     public int getOleadaActual() {
         return oleadaActual;
     }
-
+    public boolean isModoPesadilla() {
+        return modoPesadilla;
+    }
     public boolean hayMasOleadas() {
+        if (modoPesadilla) {
+            return true;
+        }
         return nivelActual < 3 && oleadaActual < 2;
     }
-
     public void siguienteOleada() {
         if (hayMasOleadas()) {
             oleadaActual++;
         }
+    }
+    public void activarModoPesadilla() {
+        modoPesadilla = true;
+        nivelActual = 4;
+        oleadaActual = 1;
     }
     public boolean hayMasNiveles() {
         return nivelActual < 3;

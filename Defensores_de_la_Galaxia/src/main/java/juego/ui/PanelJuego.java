@@ -119,8 +119,8 @@ public class PanelJuego extends JPanel {
         hud.actualizarVidas(partida.getJugador().getVidas());
         hud.actualizarPuntaje(partida.getPuntuacion());
         hud.actualizarOleada(
-            partida.getNivelActual(),
-            partida.getOleadaActual()
+        partida.getNivelActual(),
+        partida.getOleadaActual()
         );
         fondoJuego.repaint();
 
@@ -131,7 +131,11 @@ public class PanelJuego extends JPanel {
         gestorAudios.detenerEfectos();
         gestorAudios.reproducirEfecto("NaveDestruida.wav");
 
-        ventana.mostrarPantalla("Derrota");
+        if (partida.isModoPesadilla()) {
+            ventana.mostrarDerrotaPesadilla();
+        } else {
+            ventana.mostrarPantalla("Derrota");
+        }
         // Comprobar victoria
         } else if (partida.isNivelCompletado()) {
             detenerAnimacion();
@@ -157,6 +161,29 @@ public class PanelJuego extends JPanel {
             partida.getOleadaActual()
         );
         fondoJuego.repaint();
+    }
+    public void reiniciarPesadilla() {
+
+        detenerAnimacion();
+
+        partida = new Partida(gestorAudios);
+        partida.iniciarPesadilla();
+
+        hud.actualizarVidas(partida.getJugador().getVidas());
+        hud.actualizarPuntaje(partida.getPuntuacion());
+
+        hud.actualizarOleada(
+            partida.getNivelActual(),
+            partida.getOleadaActual()
+        );
+        fondoJuego.repaint();
+    }
+    public boolean isModoPesadilla() {
+        return partida.isModoPesadilla();
+    }
+
+    public int getOleadaActual() {
+        return partida.getOleadaActual();
     }
     public void reiniciarPartida(int nivel) {
 
