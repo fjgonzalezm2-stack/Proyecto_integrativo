@@ -195,6 +195,13 @@ public class VentanaPrincipal extends JFrame {
         case "Derrota":
             gestorAudios.reproducirMusica("gameOver.wav");
             break;
+        case "Victoria":
+            gestorAudios.reproducirMusica("victoria.wav");
+            break;
+
+        case "VictoriaFinal":
+            gestorAudios.reproducirMusica("victoriaFinal.wav");
+            break;
         }
     }
     private void reproducirMusicaNivel() {
