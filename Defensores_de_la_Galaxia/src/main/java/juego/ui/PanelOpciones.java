@@ -28,6 +28,7 @@ import juego.fuentes.GestorFuentes;
 public class PanelOpciones extends JPanel {
 
     private int volumenAnterior = 25;
+    private int volumenEfectosAnterior = 50;
     private JuegoFondo fondoOpciones;
 
     public PanelOpciones(VentanaPrincipal ventana) {
@@ -41,7 +42,7 @@ public class PanelOpciones extends JPanel {
 
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.gridx = 0;
-        gbc.insets = new Insets(15, 0, 15, 0);
+        gbc.insets = new Insets(10, 0, 10, 0);
 
         // Titulo
         JLabel lblOpciones = new JLabel("OPCIONES");
@@ -51,27 +52,117 @@ public class PanelOpciones extends JPanel {
         gbc.gridy = 0;
         fondoOpciones.add(lblOpciones, gbc);
 
-        // Porcentaje de volumen
-        JLabel lblVolumen = new JLabel("VOLUMEN: 25%");
+        // Volumen de musica
+        JLabel lblVolumen = new JLabel("VOLUMEN DE MUSICA: 25%");
         lblVolumen.setFont(GestorFuentes.obtenerFuente(20f));
         lblVolumen.setForeground(Color.GREEN);
 
         gbc.gridy = 1;
         fondoOpciones.add(lblVolumen, gbc);
 
-        // Barra de volumen
-        JSlider sliderVolumen = new JSlider(0, 100, 25);
-        sliderVolumen.setOpaque(false);
-        sliderVolumen.setForeground(Color.GREEN);
-        sliderVolumen.setFont(GestorFuentes.obtenerFuente(12f));
-        sliderVolumen.setPreferredSize(new Dimension(400, 70));
-        sliderVolumen.setMajorTickSpacing(25);
-        sliderVolumen.setPaintTicks(true);
-        sliderVolumen.setPaintLabels(true);
-        sliderVolumen.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        JSlider sliderVolumen = crearSlider(25);
 
-        // Diseño personalizado de la barra
-        sliderVolumen.setUI(new BasicSliderUI(sliderVolumen) {
+        gbc.gridy = 2;
+        fondoOpciones.add(sliderVolumen, gbc);
+
+        // Volumen de efectos
+        JLabel lblEfectos = new JLabel("VOLUMEN DE EFECTOS: 50%");
+        lblEfectos.setFont(GestorFuentes.obtenerFuente(20f));
+        lblEfectos.setForeground(Color.GREEN);
+
+        gbc.gridy = 3;
+        fondoOpciones.add(lblEfectos, gbc);
+
+        JSlider sliderEfectos = crearSlider(50);
+
+        gbc.gridy = 4;
+        fondoOpciones.add(sliderEfectos, gbc);
+
+        // Boton silenciar
+        JButton btnSilenciar = crearBoton("SILENCIAR");
+
+        gbc.gridy = 5;
+        fondoOpciones.add(btnSilenciar, gbc);
+
+        // Boton volver
+        JButton btnVolver = crearBoton("VOLVER");
+
+        gbc.gridy = 6;
+        fondoOpciones.add(btnVolver, gbc);
+
+        // Evento del volumen de musica
+        sliderVolumen.addChangeListener(e -> {
+
+            int valor = sliderVolumen.getValue();
+            lblVolumen.setText("VOLUMEN DE MUSICA: " + valor + "%");
+
+            ventana.getGestorAudios().setVolumen(valor);
+
+            if (valor > 0) {
+                volumenAnterior = valor;
+            }
+
+            actualizarBotonSilenciar(btnSilenciar, sliderVolumen, sliderEfectos);
+        });
+
+        // Evento del volumen de efectos
+        sliderEfectos.addChangeListener(e -> {
+
+            int valor = sliderEfectos.getValue();
+            lblEfectos.setText("VOLUMEN DE EFECTOS: " + valor + "%");
+
+            ventana.getGestorAudios().setVolumenEfectos(valor);
+
+            if (valor > 0) {
+                volumenEfectosAnterior = valor;
+            }
+
+            actualizarBotonSilenciar(btnSilenciar, sliderVolumen, sliderEfectos);
+        });
+
+        // Silenciar o recuperar ambos volumenes
+        btnSilenciar.addActionListener(e -> {
+
+            if (sliderVolumen.getValue() > 0 || sliderEfectos.getValue() > 0) {
+
+                volumenAnterior = sliderVolumen.getValue();
+                volumenEfectosAnterior = sliderEfectos.getValue();
+
+                sliderVolumen.setValue(0);
+                sliderEfectos.setValue(0);
+
+            } else {
+
+                sliderVolumen.setValue(volumenAnterior);
+                sliderEfectos.setValue(volumenEfectosAnterior);
+            }
+        });
+
+        btnVolver.addActionListener(e -> ventana.volverDesdeOpciones());
+    }
+
+    private void actualizarBotonSilenciar(JButton boton, JSlider musica, JSlider efectos) {
+
+        if (musica.getValue() == 0 && efectos.getValue() == 0) {
+            boton.setText("ACTIVAR SONIDO");
+        } else {
+            boton.setText("SILENCIAR");
+        }
+    }
+
+    private JSlider crearSlider(int valorInicial) {
+
+        JSlider slider = new JSlider(0, 100, valorInicial);
+        slider.setOpaque(false);
+        slider.setForeground(Color.GREEN);
+        slider.setFont(GestorFuentes.obtenerFuente(12f));
+        slider.setPreferredSize(new Dimension(400, 70));
+        slider.setMajorTickSpacing(25);
+        slider.setPaintTicks(true);
+        slider.setPaintLabels(true);
+        slider.setCursor(new Cursor(Cursor.HAND_CURSOR));
+
+        slider.setUI(new BasicSliderUI(slider) {
 
             @Override
             public void paintTrack(Graphics g) {
@@ -109,47 +200,7 @@ public class PanelOpciones extends JPanel {
             }
         });
 
-        gbc.gridy = 2;
-        fondoOpciones.add(sliderVolumen, gbc);
-
-        // Boton silenciar
-        JButton btnSilenciar = crearBoton("SILENCIAR");
-
-        gbc.gridy = 3;
-        fondoOpciones.add(btnSilenciar, gbc);
-
-        // Boton volver
-        JButton btnVolver = crearBoton("VOLVER");
-
-        gbc.gridy = 4;
-        fondoOpciones.add(btnVolver, gbc);
-
-        // Eventos
-        sliderVolumen.addChangeListener(e -> {
-
-            int valor = sliderVolumen.getValue();
-            lblVolumen.setText("VOLUMEN: " + valor + "%");
-
-            ventana.getGestorAudios().setVolumen(valor);
-            ventana.getGestorAudios().setVolumenEfectos(valor);
-
-            if (valor > 0) {
-                volumenAnterior = valor;
-                btnSilenciar.setText("SILENCIAR");
-            } else {
-                btnSilenciar.setText("ACTIVAR SONIDO");
-            }
-        });
-
-        btnSilenciar.addActionListener(e -> {
-            if (sliderVolumen.getValue() > 0) {
-                sliderVolumen.setValue(0);
-            } else {
-                sliderVolumen.setValue(volumenAnterior);
-            }
-        });
-
-        btnVolver.addActionListener(e -> ventana.volverDesdeOpciones());
+        return slider;
     }
 
     private JButton crearBoton(String texto) {

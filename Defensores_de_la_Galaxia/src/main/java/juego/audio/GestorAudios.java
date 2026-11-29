@@ -10,7 +10,7 @@ import javax.sound.sampled.Clip;
 import javax.sound.sampled.FloatControl;
 public class GestorAudios {
     private final Map<String, Clip> efectos = new HashMap<>();
-    private int volumenEfectos = 25;
+    private int volumenEfectos = 50;
     private String musicaActual;
     private long posicionMusicaJuego = 0;
     private String musicaJuegoPausada;
