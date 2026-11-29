@@ -23,6 +23,7 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.Timer;
 
+import juego.fondo.AnimacionMenu;
 import juego.fondo.JuegoFondo;
 import juego.fuentes.GestorFuentes;
 
@@ -32,6 +33,7 @@ public class PanelMenu extends JPanel {
     private JPanel pnlTitulo;
     private JButton[] botones;
     private Timer timerMenu;
+    private final AnimacionMenu animacionMenu = new AnimacionMenu();
 
     private double fase = 0;
     private int tiempoEntrada = 0;
@@ -41,9 +43,20 @@ public class PanelMenu extends JPanel {
         setLayout(new BorderLayout());
         setBackground(Color.BLACK);
 
-        fondoMenu = new JuegoFondo();
-        fondoMenu.setLayout(new GridBagLayout());
+        fondoMenu = new JuegoFondo() {
 
+            @Override
+            protected void paintComponent(Graphics g) {
+                super.paintComponent(g);
+
+                Graphics2D g2d = (Graphics2D) g.create();
+
+                animacionMenu.dibujar(g2d, getWidth(), getHeight());
+
+                g2d.dispose();
+            }
+        };
+        fondoMenu.setLayout(new GridBagLayout());
         add(fondoMenu, BorderLayout.CENTER);
 
         // Contenedor principal
@@ -120,6 +133,8 @@ public class PanelMenu extends JPanel {
 
         // Animaciones del menu
         timerMenu = new Timer(16, e -> {
+            animacionMenu.actualizar(fondoMenu.getWidth(), fondoMenu.getHeight());
+            fondoMenu.repaint();
 
             fase += 0.035;
 
@@ -369,7 +384,7 @@ public class PanelMenu extends JPanel {
 
         tiempoEntrada = 0;
         fase = 0;
-
+        animacionMenu.reiniciar();
         for (JButton boton : botones) {
             boton.setEnabled(false);
         }
