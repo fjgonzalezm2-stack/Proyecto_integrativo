@@ -17,9 +17,11 @@ import modelo.enemigos.EnemigoTirador;
 public class GestorNiveles {
 
     private int nivelActual;
+    private int oleadaActual;
 
     public GestorNiveles() {
         nivelActual = 1;
+        oleadaActual = 1;
     }
 
     public List<Enemigo> cargarNivel(Jugador jugador) {
@@ -30,71 +32,157 @@ public class GestorNiveles {
 
             case 1:
 
-                for (int fila = 0; fila < 3; fila++) {
+    // Segunda oleada
+    if (oleadaActual == 2) {
 
-                    for (int columna = 0; columna < 6; columna++) {
+        for (int fila = 0; fila < 3; fila++) {
 
-                        double x = 150 + columna * 80;
-                        double y = 40 + fila * 75;
+            for (int columna = 0; columna < 6; columna++) {
 
-                        if (fila == 0) {
-
-                            EnemigoTirador tirador =
-                                new EnemigoTirador(x, y, 300);
-
-                            tirador.setEstrategiaMovimiento(
-                                EstrategiaMovimiento.horizontal()
-                            );
-
-                            tirador.setColumna(columna);
-                            enemigos.add(tirador);
-
-                        } else {
-
-                            EnemigoBasico basico =
-                                new EnemigoBasico(x, y, 0.0008);
-
-                            basico.setColumna(columna);
-                            enemigos.add(basico);
-                        }
-                    }
+                // Dejar espacios vacíos
+                if ((fila == 0 || fila == 2)
+                        && (columna == 1 || columna == 4)) {
+                    continue;
                 }
 
-                break;
+                double x = 150 + columna * 80;
+                double y = 40 + fila * 75 + (columna % 2) * 20;
+
+                if (fila == 0) {
+
+                    EnemigoTirador tirador =
+                        new EnemigoTirador(x, y, 250);
+
+                    tirador.setEstrategiaMovimiento(
+                        EstrategiaMovimiento.horizontal()
+                    );
+
+                    tirador.setColumna(columna);
+                    enemigos.add(tirador);
+
+                } else {
+
+                    EnemigoBasico basico =
+                        new EnemigoBasico(x, y, 0.0010);
+
+                    basico.setColumna(columna);
+                    enemigos.add(basico);
+                }
+            }
+        }
+
+    } else {
+
+        // Primera oleada
+        for (int fila = 0; fila < 3; fila++) {
+
+            for (int columna = 0; columna < 6; columna++) {
+
+                double x = 150 + columna * 80;
+                double y = 40 + fila * 75;
+
+                if (fila == 0) {
+
+                    EnemigoTirador tirador =
+                        new EnemigoTirador(x, y, 300);
+
+                    tirador.setEstrategiaMovimiento(
+                        EstrategiaMovimiento.horizontal()
+                    );
+
+                    tirador.setColumna(columna);
+                    enemigos.add(tirador);
+
+                } else {
+
+                    EnemigoBasico basico =
+                        new EnemigoBasico(x, y, 0.0008);
+
+                    basico.setColumna(columna);
+                    enemigos.add(basico);
+                }
+            }
+        }
+    }
+
+    break;
 
             case 2:
 
-                for (int fila = 0; fila < 3; fila++) {
+    // Segunda oleada
+    if (oleadaActual == 2) {
 
-                    for (int columna = 0; columna < 8; columna++) {
+        for (int fila = 0; fila < 3; fila++) {
 
-                        double x = 50 + columna * 80;
-                        double y = 40 + fila * 75;
+            for (int columna = 0; columna < 8; columna++) {
 
-                        if (fila == 0) {
-
-                            EnemigoTirador tirador =
-                                new EnemigoTirador(x, y, 220);
-
-                            tirador.setEstrategiaMovimiento(
-                                EstrategiaMovimiento.horizontal()
-                            );
-
-                            tirador.setColumna(columna);
-                            enemigos.add(tirador);
-
-                        } else {
-
-                            EnemigoBasico basico =
-                                new EnemigoBasico(x, y, 0.0012);
-
-                            basico.setColumna(columna);
-                            enemigos.add(basico);
-                        }
-                    }
+                // Dejar espacios vacíos
+                if ((fila == 0 || fila == 2)
+                        && (columna == 1 || columna == 3 || columna == 6)) {
+                    continue;
                 }
 
-                break;
+                double x = 50 + columna * 80;
+                double y = 40 + fila * 75 + (columna % 2) * 20;
+
+                if (fila == 0) {
+
+                    EnemigoTirador tirador =
+                        new EnemigoTirador(x, y, 180);
+
+                    tirador.setEstrategiaMovimiento(
+                        EstrategiaMovimiento.horizontal()
+                    );
+
+                    tirador.setColumna(columna);
+                    enemigos.add(tirador);
+
+                } else {
+
+                    EnemigoBasico basico =
+                        new EnemigoBasico(x, y, 0.0015);
+
+                    basico.setColumna(columna);
+                    enemigos.add(basico);
+                }
+            }
+        }
+
+    } else {
+
+        // Primera oleada
+        for (int fila = 0; fila < 3; fila++) {
+
+            for (int columna = 0; columna < 8; columna++) {
+
+                double x = 50 + columna * 80;
+                double y = 40 + fila * 75;
+
+                if (fila == 0) {
+
+                    EnemigoTirador tirador =
+                        new EnemigoTirador(x, y, 220);
+
+                    tirador.setEstrategiaMovimiento(
+                        EstrategiaMovimiento.horizontal()
+                    );
+
+                    tirador.setColumna(columna);
+                    enemigos.add(tirador);
+
+                } else {
+
+                    EnemigoBasico basico =
+                        new EnemigoBasico(x, y, 0.0012);
+
+                    basico.setColumna(columna);
+                    enemigos.add(basico);
+                }
+            }
+        }
+    }
+
+    break;
 
             case 3:
 
@@ -243,7 +331,19 @@ public class GestorNiveles {
     public int getNivelActual() {
         return nivelActual;
     }
+    public int getOleadaActual() {
+        return oleadaActual;
+    }
 
+    public boolean hayMasOleadas() {
+        return nivelActual < 3 && oleadaActual < 2;
+    }
+
+    public void siguienteOleada() {
+        if (hayMasOleadas()) {
+            oleadaActual++;
+        }
+    }
     public boolean hayMasNiveles() {
         return nivelActual < 3;
     }
@@ -251,16 +351,19 @@ public class GestorNiveles {
 
         if (nivel >= 1 && nivel <= 3) {
         this.nivelActual = nivel;
+        oleadaActual = 1;
         }
     }
 
     public void siguienteNivel() {
         if (hayMasNiveles()) {
             nivelActual++;
+            oleadaActual = 1;
         }
     }
 
     public void reiniciarNiveles() {
         nivelActual = 1;
+        oleadaActual = 1;
     }
 }

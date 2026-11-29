@@ -77,17 +77,24 @@ public class Partida {
     private void actualizarVelocidadEnemigos() {
 
         double progreso = calcularProgresoFormacion();
-
         double velocidadBase = 1.0;
+
+        if (getNivelActual() == 1 && getOleadaActual() == 2) {
+        velocidadBase = 1.2;
+        }
 
         if (getNivelActual() == 2) {
             velocidadBase = 1.3;
+
+        if (getOleadaActual() == 2) {
+            velocidadBase = 1.5;
         }
+    }
 
-        double velocidad = velocidadBase * (1 + progreso * 0.5);
+    double velocidad = velocidadBase * (1 + progreso * 0.5);
 
-        for (Enemigo enemigo : getEnemigos()) {
-            if (enemigo.isActiva() && enemigo.isEnFormacion()) {
+    for (Enemigo enemigo : getEnemigos()) {
+        if (enemigo.isActiva() && enemigo.isEnFormacion()) {
                 enemigo.setVelocidad(velocidad);
             }
         }
@@ -95,31 +102,40 @@ public class Partida {
     private void actualizarDisparosEnemigos() {
 
         double progreso = calcularProgresoFormacion();
-
         double probabilidadBase = 0.0008;
         int frecuenciaBase = 300;
+
+        if (getNivelActual() == 1 && getOleadaActual() == 2) {
+            probabilidadBase = 0.0010;
+            frecuenciaBase = 250;
+        }
 
         if (getNivelActual() == 2) {
             probabilidadBase = 0.0012;
             frecuenciaBase = 220;
-        }
 
-        for(Enemigo enemigo : getEnemigos()) {
-
-            if (enemigo instanceof EnemigoBasico basico) {
-
-                basico.setProbabilidadDisparo(
-                    probabilidadBase * (1 + progreso)
-            );
-
-            } else if (enemigo instanceof EnemigoTirador tirador) {
-
-                tirador.setFrecuenciaDisparo(
-                    (int) (frecuenciaBase / (1 + progreso))
-                );
-            }
+        if (getOleadaActual() == 2) {
+            probabilidadBase = 0.0015;
+            frecuenciaBase = 180;
         }
     }
+
+    for (Enemigo enemigo : getEnemigos()) {
+
+        if (enemigo instanceof EnemigoBasico basico) {
+
+            basico.setProbabilidadDisparo(
+                probabilidadBase * (1 + progreso)
+            );
+
+        } else if (enemigo instanceof EnemigoTirador tirador) {
+
+            tirador.setFrecuenciaDisparo(
+                (int) (frecuenciaBase / (1 + progreso))
+            );
+        }
+    }
+}
     private void moverFormacion() {
 
         boolean tocaBorde = false;
@@ -287,6 +303,10 @@ public class Partida {
         // Comprobar derrota
         if (jugador.sinVidas()) {
             partidaTerminada = true;
+        }else if (getEnemigos().isEmpty()
+                && gestorNiveles.hayMasOleadas()) {
+
+            cargarSiguienteOleada();
         }
     }
     private double calcularProgresoFormacion() {
@@ -502,6 +522,27 @@ public class Partida {
     public int getNivelActual() {
         return gestorNiveles.getNivelActual();
     }
+    public int getOleadaActual() {
+        return gestorNiveles.getOleadaActual();
+    }
+
+    private void cargarSiguienteOleada() {
+
+        gestorNiveles.siguienteOleada();
+
+        // Eliminar los proyectiles de la oleada anterior
+        entidades.removeAll(getProyectiles());
+
+        // Incorporar los nuevos enemigos
+        List<Enemigo> nuevosEnemigos =
+            gestorNiveles.cargarNivel(jugador);
+
+        entidades.addAll(nuevosEnemigos);
+
+        // Reiniciar el control de la formación
+        cantidadInicialEnemigos = nuevosEnemigos.size();
+        columnasUtilizadas = new boolean[cantidadColumnas];
+    }
     public boolean isDerrotaPorInvasion() {
         return derrotaPorInvasion;
     }
@@ -511,7 +552,8 @@ public class Partida {
     public boolean isNivelCompletado() {
         return getEnemigos().isEmpty()
             && !jugador.sinVidas()
-            && !derrotaPorInvasion;
+            && !derrotaPorInvasion
+            && !gestorNiveles.hayMasOleadas();
     }
     public void agregarBarreras(Barrera barreraIzquierda, Barrera barreraDerecha) {
 

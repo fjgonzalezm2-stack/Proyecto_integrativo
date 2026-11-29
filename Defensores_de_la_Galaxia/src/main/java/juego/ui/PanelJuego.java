@@ -118,8 +118,10 @@ public class PanelJuego extends JPanel {
 
         hud.actualizarVidas(partida.getJugador().getVidas());
         hud.actualizarPuntaje(partida.getPuntuacion());
-        hud.actualizarNivel(partida.getNivelActual());
-
+        hud.actualizarOleada(
+            partida.getNivelActual(),
+            partida.getOleadaActual()
+        );
         fondoJuego.repaint();
 
     // Comprobar derrota
@@ -150,8 +152,10 @@ public class PanelJuego extends JPanel {
 
         hud.actualizarVidas(partida.getJugador().getVidas());
         hud.actualizarPuntaje(partida.getPuntuacion());
-        hud.actualizarNivel(partida.getNivelActual());
-
+        hud.actualizarOleada(
+            partida.getNivelActual(),
+            partida.getOleadaActual()
+        );
         fondoJuego.repaint();
     }
     public void reiniciarPartida(int nivel) {
@@ -163,8 +167,10 @@ public class PanelJuego extends JPanel {
 
         hud.actualizarVidas(partida.getJugador().getVidas());
         hud.actualizarPuntaje(partida.getPuntuacion());
-        hud.actualizarNivel(partida.getNivelActual());
-
+        hud.actualizarOleada(
+            partida.getNivelActual(),
+            partida.getOleadaActual()
+        );
         fondoJuego.repaint();
     }
         private void configurarControles() {
@@ -207,7 +213,10 @@ public class PanelJuego extends JPanel {
         public void avanzarNivel() {
             partida.siguienteNivel();
 
-            hud.actualizarNivel(partida.getNivelActual());
+            hud.actualizarOleada(
+                partida.getNivelActual(),
+                partida.getOleadaActual()
+            );
             fondoJuego.repaint();
         }
         public void detenerAnimacion() {

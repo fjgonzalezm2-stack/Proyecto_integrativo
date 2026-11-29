@@ -51,5 +51,15 @@ public class PanelHud extends JPanel {
     public void actualizarNivel(int nivel) {
         lblNivel.setText("Nivel: " + nivel + "/3");
     }
-    
+    public void actualizarOleada(int nivel, int oleada) {
+
+        int totalOleadas = 2;
+
+        if (nivel == 3) {
+            totalOleadas = 1;
+        }
+
+        lblNivel.setText("Nivel: " + nivel + "/3"
+            + " | Oleada: " + oleada + "/" + totalOleadas);
+    }
 }
