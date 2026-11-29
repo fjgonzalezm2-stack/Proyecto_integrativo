@@ -225,8 +225,7 @@ public class VentanaPrincipal extends JFrame {
         mostrarPantalla(origenConfirmacion);
     }
     public void salirJuego() {
-        gestorAudios.detenerMusica();
-
+        gestorAudios.detenerTodo();
         juego.detenerAnimacion();
         menu.detenerAnimacion();
         opciones.detenerAnimacion();

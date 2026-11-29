@@ -42,7 +42,7 @@ public class Jugador extends EntidadJuego implements Disparador {
             System.out.println("No se pudo cargar el sprite del jugador");
         }
     }
-
+    
     public void moverIzquierda() {
         setX(Math.max(0, getX() - velocidad));
     }
@@ -110,11 +110,23 @@ public class Jugador extends EntidadJuego implements Disparador {
 
     public void perderVida() {
         if (escudoActivo) {
-            escudoActivo = false;
-            return;
+            return; // Mientras dure el tiempo del escudo, ignora el daño sin desactivarse
         }
         if (vidas > 0) {
             vidas--;
+        }
+        if (vidas == 0) {
+            destruir();
+        }
+    }
+
+    @Override
+    public void alColisionar(Colisionable otro) {
+        if (otro instanceof ProyectilEnemigo) {
+            ((ProyectilEnemigo) otro).destruir();
+            perderVida();
+        } else if (otro instanceof modelo.enemigos.Enemigo) {
+            perderVida();
         }
     }
 
@@ -132,11 +144,6 @@ public class Jugador extends EntidadJuego implements Disparador {
     public void activarDisparoDoble(int duracion) {
         disparoDoble = true;
         tiempoDisparoDoble = duracion;
-    }
-
-    @Override
-    public void alColisionar(Colisionable otro) {
-        perderVida();
     }
 
     public int getVidas() {

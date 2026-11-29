@@ -12,11 +12,13 @@ import javax.swing.JPanel;
 import javax.swing.KeyStroke;
 import javax.swing.Timer;
 
+import juego.audio.GestorAudios;
 import juego.fondo.JuegoFondo;
 import logica.Partida;
+import modelo.Barrera;
+import modelo.PowerUp;
 import modelo.Proyectil;
 import modelo.enemigos.Enemigo;
-import juego.audio.GestorAudios;
 
 public class PanelJuego extends JPanel {
 
@@ -32,10 +34,10 @@ public class PanelJuego extends JPanel {
     public PanelJuego(VentanaPrincipal ventana) {
         setLayout(new BorderLayout());
         setBackground(Color.BLACK);
-        gestorAudios = new GestorAudios();
+        gestorAudios = ventana.getGestorAudios();
 
         // Crear partida
-        partida = new Partida();
+        partida = new Partida(gestorAudios);
         partida.iniciarPartida();
 
         // HUD
@@ -78,6 +80,16 @@ public class PanelJuego extends JPanel {
                     proyectil.dibujar(g2d);
                 }
 
+                // Dibujar barreras
+                for (Barrera barrera : partida.getBarreras()) {
+                    barrera.dibujar(g2d);
+                }
+
+                // Dibujar power-ups
+                for (PowerUp powerUp : partida.getPowerUps()) {
+                    powerUp.dibujar(g2d);
+                }
+
                 g2d.dispose();
             }
         };
@@ -109,6 +121,7 @@ public class PanelJuego extends JPanel {
         if (partida.getJugador().sinVidas() || partida.isDerrotaPorInvasion()) {
         detenerAnimacion();
 
+        gestorAudios.detenerEfectos();
         gestorAudios.reproducirEfecto("NaveDestruida.wav");
 
         ventana.mostrarPantalla("Derrota");
@@ -127,7 +140,7 @@ public class PanelJuego extends JPanel {
         public void reiniciarPartida() {
         detenerAnimacion();
 
-        partida = new Partida();
+        partida = new Partida(gestorAudios);
         partida.iniciarPartida();
 
         hud.actualizarVidas(partida.getJugador().getVidas());
@@ -140,7 +153,7 @@ public class PanelJuego extends JPanel {
 
         detenerAnimacion();
 
-        partida = new Partida();
+        partida = new Partida(gestorAudios);
         partida.iniciarPartida(nivel);
 
         hud.actualizarVidas(partida.getJugador().getVidas());

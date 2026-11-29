@@ -62,6 +62,7 @@ public class PanelOpciones extends JPanel {
             lblVolumen.setText("Volumen: " + valor + "%");
 
             ventana.getGestorAudios().setVolumen(valor);
+            ventana.getGestorAudios().setVolumenEfectos(valor);
 
             if (valor > 0) {
                 volumenAnterior = valor;

@@ -3,14 +3,20 @@ package logica;
 import java.util.ArrayList;
 import java.util.List;
 
+import juego.audio.GestorAudios;
+import modelo.Barrera;
 import modelo.Jugador;
+import modelo.PowerUp;
 import modelo.Proyectil;
 import modelo.enemigos.Enemigo;
 import modelo.enemigos.EnemigoBasico;
 import modelo.enemigos.EnemigoKamikaze;
 import modelo.enemigos.EnemigoTirador;
+        
 public class Partida {
-
+    private GestorAudios gestorAudios;
+    private List<Barrera> barreras;
+    private List<PowerUp> powerUps;
     private Jugador jugador;
     private List<Enemigo> enemigos;
     private List<Proyectil> proyectiles;
@@ -24,6 +30,8 @@ public class Partida {
     
 
     public Partida() {
+        barreras = new ArrayList<>();
+        powerUps = new ArrayList<>();
         jugador = new Jugador(368, 440);
         enemigos = new ArrayList<>();
         proyectiles = new ArrayList<>();
@@ -31,6 +39,10 @@ public class Partida {
 
         puntuacion = 0;
         partidaTerminada = false;
+    }
+    public Partida(GestorAudios gestorAudios) {
+    this();
+    this.gestorAudios = gestorAudios;
     }
     public void iniciarPartida() {
         cargarNivel();
@@ -56,6 +68,8 @@ public class Partida {
         columnasUtilizadas = new boolean[cantidadColumnas];
 
         proyectiles.clear();
+        barreras.clear();
+        powerUps.clear();
     }
     public void siguienteNivel() {
         if (gestorNiveles.hayMasNiveles()) {
@@ -222,8 +236,15 @@ public class Partida {
         }
 
         // Actualizar al jugador
+        boolean escudoAnterior = jugador.isEscudoActivo();
+
         jugador.actualizar();
 
+        if (escudoAnterior && !jugador.isEscudoActivo()) {
+            if (gestorAudios != null) {
+                gestorAudios.reproducirEfecto("EscudoDesactivado.wav");
+            }
+        }
         // Controlar movimiento de la formacion
         if (getNivelActual() == 1 || getNivelActual() == 2) {
                 actualizarVelocidadEnemigos();
@@ -263,6 +284,14 @@ public class Partida {
         for (Proyectil proyectil : proyectiles) {
                 proyectil.actualizar();
         }
+        
+        for (Barrera barrera : barreras) {
+            barrera.actualizar();
+        }
+        for (PowerUp powerUp : powerUps) {
+            powerUp.actualizar();
+        }
+        int vidasAnteriores = jugador.getVidas();
 
         // Detectar colisiones
         detectarColisiones();
@@ -270,6 +299,11 @@ public class Partida {
         // Detectar contacto entre jugador y enemigos
         detectarColisionJugadorEnemigos();
 
+        if (vidasAnteriores > 1 && jugador.getVidas() == 1) {
+            if (gestorAudios != null) {
+                gestorAudios.reproducirEfecto("SaludBaja.wav");
+            }
+        }
         // Eliminar enemigos destruidos
         enemigos.removeIf(enemigo -> !enemigo.isActiva());
 
@@ -280,6 +314,8 @@ public class Partida {
 
         // Eliminar proyectiles inactivos
         proyectiles.removeIf(proyectil -> !proyectil.isActiva());
+        barreras.removeIf(barrera -> !barrera.isActiva());
+        powerUps.removeIf(powerUp -> !powerUp.isActiva());
 
         // Comprobar si el jugador perdió todas sus vidas
         if (jugador.sinVidas()) {
@@ -320,6 +356,23 @@ public class Partida {
 
     private void detectarColisiones() {
 
+        // 1. Colisión del jugador con los Power-Ups que caen
+        for (PowerUp powerUp : powerUps) {
+            if (powerUp.isActiva()
+                    && powerUp.getLimites().intersects(jugador.getLimites())) {
+            boolean escudoAnterior = jugador.isEscudoActivo();
+            powerUp.alColisionar(jugador);
+
+            if (gestorAudios != null) {
+                gestorAudios.reproducirEfecto("PowerUpTomado.wav");
+            }
+            if (!escudoAnterior && jugador.isEscudoActivo()) {
+                gestorAudios.reproducirEfecto("EscudoActivado.wav");
+            }
+        }
+    }
+
+        // 2. Colisiones de proyectiles
         for (Proyectil proyectil : proyectiles) {
 
             if (!proyectil.isActiva()) {
@@ -337,9 +390,12 @@ public class Partida {
                         enemigo.recibirDanio(proyectil.getDanio());
                         proyectil.destruir();
 
-                        // Sumar puntos si el enemigo fue eliminado
+                        // Sumar puntos y posible caída de Power-Up si el enemigo fue eliminado
                         if (!enemigo.isActiva()) {
                             puntuacion += enemigo.getPuntos();
+                            if (Math.random() < 0.20) {
+                                powerUps.add(PowerUp.crearAleatorio(enemigo.getX(), enemigo.getY(), this));
+                            }
                         }
 
                         break;
@@ -347,11 +403,25 @@ public class Partida {
                 }
             }
 
-            // Proyectil enemigo: busca al jugador
+            // Proyectil enemigo: primero choca contra barreras, luego contra el jugador
             else if (proyectil.getDireccion() == Proyectil.ABAJO) {
 
-                if (proyectil.getLimites().intersects(jugador.getLimites())) {
+                for (Barrera barrera : barreras) {
+                    if (barrera.isActiva()
+                        && proyectil.getLimites().intersects(barrera.getLimites())) {
 
+                    barrera.alColisionar(proyectil);
+
+                        if (!barrera.isActiva() && gestorAudios != null) {
+                            gestorAudios.reproducirEfecto("RoturaBarrera.wav");
+                        }
+
+                    break;
+                }
+            }
+
+                if (proyectil.isActiva()
+                        && proyectil.getLimites().intersects(jugador.getLimites())) {
                     jugador.alColisionar(proyectil);
                     proyectil.destruir();
                 }
@@ -418,7 +488,7 @@ public class Partida {
         for (Enemigo enemigo : enemigos) {
 
             if (enemigo.isActiva()&& enemigo.getColumna() >= 0
-                && enemigo.getY() + enemigo.getAlto() >= 300) {
+                && enemigo.getY() + enemigo.getAlto() >= 440) {
 
                 derrotaPorInvasion = true;
                 partidaTerminada = true;
@@ -454,5 +524,18 @@ public class Partida {
         return enemigos.isEmpty()
                 && !jugador.sinVidas()
                 && !derrotaPorInvasion;
+    }
+    public void agregarBarreras(Barrera barreraIzquierda, Barrera barreraDerecha) {
+        barreras.clear();
+        barreras.add(barreraIzquierda);
+        barreras.add(barreraDerecha);
+    }
+
+    public List<Barrera> getBarreras() {
+        return barreras;
+    }
+
+    public List<PowerUp> getPowerUps() {
+        return powerUps;
     }
 }

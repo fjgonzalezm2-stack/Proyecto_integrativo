@@ -10,7 +10,7 @@ import javax.sound.sampled.Clip;
 import javax.sound.sampled.FloatControl;
 public class GestorAudios {
     private final Map<String, Clip> efectos = new HashMap<>();
-    private int volumenEfectos = 70;
+    private int volumenEfectos = 25;
     private String musicaActual;
     private long posicionMusicaJuego = 0;
     private String musicaJuegoPausada;
@@ -154,7 +154,19 @@ public class GestorAudios {
 
         efecto.setFramePosition(0);
         aplicarVolumenEfecto(efecto);
-        efecto.start();
+        // Aumentar el volumen de la alerta de salud baja
+        if (archivo.equals("SaludBaja.wav") && volumenEfectos > 0) {
+            if (efecto.isControlSupported(FloatControl.Type.MASTER_GAIN)) {
+                FloatControl control = (FloatControl)
+                efecto.getControl(FloatControl.Type.MASTER_GAIN);
+
+            control.setValue(Math.min(
+                control.getMaximum(),
+                control.getValue() + 6.0f));
+        }
+    }
+
+    efecto.start();
 
     } catch (Exception e) {
         e.printStackTrace();
