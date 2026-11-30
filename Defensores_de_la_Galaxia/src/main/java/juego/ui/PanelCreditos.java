@@ -312,7 +312,7 @@ public class PanelCreditos extends JPanel {
         gbc.insets = new Insets(80, 0, 20, 0);
         pnlIntegrantes.add(lblTipografia, gbc);
 
-        JLabel lblFuente = new JLabel("Retro Gaming");
+        JLabel lblFuente = new JLabel("Pixelify Sans");
         lblFuente.setFont(GestorFuentes.obtenerFuente(20f));
         lblFuente.setForeground(Color.WHITE);
 
@@ -320,7 +320,7 @@ public class PanelCreditos extends JPanel {
         gbc.insets = new Insets(10, 0, 10, 0);
         pnlIntegrantes.add(lblFuente, gbc);
 
-        JLabel lblAutorFuente = new JLabel("Autor: Daymarius");
+        JLabel lblAutorFuente = new JLabel("Autor: Stefie Justprince");
         lblAutorFuente.setFont(GestorFuentes.obtenerFuente(16f));
         lblAutorFuente.setForeground(Color.WHITE);
 
