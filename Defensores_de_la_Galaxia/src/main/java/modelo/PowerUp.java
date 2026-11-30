@@ -1,15 +1,21 @@
 package modelo;
 
-import contratos.Colisionable;
-import contratos.EfectoPowerUp;
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.util.Random;
+
+import contratos.Colisionable;
+import contratos.EfectoPowerUp;
 import logica.Partida;
-
+/**
+ * Representa una mejora que cae durante la partida
+ * y aplica un efecto al ser recogida por el jugador.
+ */
 public class PowerUp extends EntidadJuego {
-
-public enum Tipo {
+    /**
+     * Define los seis tipos de mejoras disponibles.
+     */
+    public enum Tipo {
         VIDA,
         ESCUDO,
         BARRERA,
@@ -124,10 +130,19 @@ public enum Tipo {
         this.efecto = efecto;
         this.partida = partida;
     }
-
+    /**
+    * Inicializa un PowerUp con su posición, tipo y efecto asociado.
+    *
+    * @param x posición horizontal.
+    * @param y posición vertical.
+    * @param tipo tipo de mejora.
+    * @param efecto efecto que se aplicará.
+    * @param partida partida actual.
+    */
     public static PowerUp crearAleatorio(double x, double y, Partida partida) {
         Tipo[] tipos = Tipo.values();
         Tipo elegido = tipos[RANDOM.nextInt(tipos.length)];
+        // Asocia cada tipo con su implementación de EfectoPowerUp.
         switch (elegido) {
             case VIDA:
                 return new PowerUp(x, y, Tipo.VIDA, new EfectoVida(), partida);
@@ -144,7 +159,9 @@ public enum Tipo {
                 return new PowerUp(x, y, Tipo.VELOCIDAD, new EfectoVelocidad(), partida);
         }
     }
-
+    /**
+    * Actualiza la caída y elimina el PowerUp si sale de la pantalla.
+    */
     @Override
     public void actualizar() {
         setY(getY() + VELOCIDAD_CAIDA);
@@ -163,7 +180,7 @@ public enum Tipo {
         Color colorPrincipal;
         Color colorBrillo;
 
-        // Dentro de dibujar(Graphics2D g):
+         // Selecciona la matriz y los colores correspondientes al tipo.
         switch (tipo) {
             case VIDA:
                 matriz = ICONO_VIDA;
@@ -198,12 +215,12 @@ public enum Tipo {
                 break;
         }
 
-        // Parpadeo sutil del borde blanco cada 15 frames
+        // Alterna el color del borde cada 15 ticks para generar un parpadeo
         Color colorBorde = (tickAnimacion / 15) % 2 == 0 ? Color.WHITE : new Color(200, 200, 200);
 
         int baseX = (int) getX();
         int baseY = (int) getY();
-
+         // Recorre la matriz y dibuja cada píxel según su valor.
         for (int fila = 0; fila < matriz.length; fila++) {
             for (int col = 0; col < matriz[fila].length; col++) {
                 int pixel = matriz[fila][col];
@@ -222,7 +239,11 @@ public enum Tipo {
             }
         }
     }
-
+    /**
+    * Aplica el efecto correspondiente al jugador y elimina el PowerUp.
+    *
+    * @param otro entidad con la que colisiona.
+    */
     @Override
     public void alColisionar(Colisionable otro) {
         if (!isActiva()) return;
@@ -232,7 +253,9 @@ public enum Tipo {
             destruir();
         }
     }
-
+    /**
+    * @return tipo de PowerUp.
+    */
     public Tipo getTipo() {
         return tipo;
     }

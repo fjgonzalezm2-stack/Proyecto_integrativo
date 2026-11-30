@@ -26,18 +26,24 @@ public class Partida {
     private boolean derrotaPorInvasion = false;
     private boolean[] columnasUtilizadas;
     private boolean partidaTerminada;
+    // Estados que controlan las diferentes etapas del combate contra el jefe.
     private enum EstadoJefe {
         COMBATE,
         RETIRADA,
         REFUERZOS,
         REGRESO
     }
+    // Referencia al jefe avanzado de la partida.
     private Enemigo jefeFinal;
+    // Estado actual del combate.
     private EstadoJefe estadoJefe = EstadoJefe.COMBATE;
+    // Evitan que las oleadas de refuerzos se generen más de una vez.
     private boolean refuerzosAmarillos;
     private boolean refuerzosRojos;
+    // Identifica la fase de refuerzos correspondiente.
     private int faseRefuerzos;
-    private int resistenciaMaximaJefe;   
+    // Resistencia inicial utilizada para calcular los cambios de fase.
+    private int resistenciaMaximaJefe; 
     public Partida() {
         jugador = new Jugador(
             (EntidadJuego.getAnchoJuegoActual() - 64) / 2.0,440
@@ -66,7 +72,13 @@ public class Partida {
     public boolean isModoPesadilla() {
         return gestorNiveles.isModoPesadilla();
     }
+    /**
+     * Inicializa los estados y variables del jefe avanzado.
+     * Almacena su resistencia inicial para calcular los cambios
+     * de fase de manera proporcional a su dificultad.
+     */
     private void configurarJefe() {
+
         jefeFinal = null;
         estadoJefe = EstadoJefe.COMBATE;
         refuerzosAmarillos = false;
@@ -74,6 +86,7 @@ public class Partida {
         faseRefuerzos = 0;
         resistenciaMaximaJefe = 0;
 
+        // Identifica al jefe avanzado del nivel u oleada actual.
         if (gestorNiveles.esJefeAvanzado() && !getEnemigos().isEmpty()) {
             jefeFinal = getEnemigos().get(0);
             resistenciaMaximaJefe = jefeFinal.getResistencia();
@@ -322,9 +335,18 @@ public class Partida {
             }
         }
     }
+    /**
+    * Comprueba si el jefe se encuentra fuera de su fase de combate.
+     *
+    * @param entidad entidad que se desea evaluar.
+    * @return true si el jefe está en transición.
+    */
     private boolean jefeEnTransicion(EntidadJuego entidad) {
         return entidad == jefeFinal && estadoJefe != EstadoJefe.COMBATE;
     }
+    /**
+    * Controla las fases de combate, retirada, refuerzos y regreso del jefe.
+    */
     private void actualizarEstadoJefe() {
 
         if (jefeFinal == null || !jefeFinal.isActiva()) {
@@ -334,7 +356,7 @@ public class Partida {
         switch (estadoJefe) {
 
         case COMBATE:
-
+            // Activa los refuerzos al alcanzar el 66,67 % o el 26,67 % de resistencia.
             if (jefeFinal.getResistencia() <= resistenciaMaximaJefe * (10.0 / 15) && !refuerzosAmarillos) {
 
                 refuerzosAmarillos = true;
@@ -351,7 +373,7 @@ public class Partida {
             break;
 
         case RETIRADA:
-
+            // Retira al jefe y genera los refuerzos correspondientes.
             jefeFinal.setY(jefeFinal.getY() - 2);
 
             if (jefeFinal.getY() <= -jefeFinal.getAlto()) {
@@ -372,7 +394,7 @@ public class Partida {
             break;
 
         case REFUERZOS:
-
+            // Recupera al jefe conservando su resistencia al eliminar los refuerzos.
             if (getEnemigos().isEmpty()) {
 
                 entidades.removeAll(getProyectiles());
@@ -388,7 +410,7 @@ public class Partida {
             break;
 
         case REGRESO:
-
+            // Devuelve al jefe a su posición de combate.
             jefeFinal.setY(Math.min(60, jefeFinal.getY() + 2));
 
             if (jefeFinal.getY() >= 60) {
@@ -398,73 +420,67 @@ public class Partida {
             break;
         }
     }
+    /**
+    * Actualiza el estado de la partida, las entidades,
+    * las colisiones y las transiciones entre oleadas.
+    */
     public void actualizar() {
-
         if (partidaTerminada) {
             return;
         }
-
         boolean escudoAnterior = jugador.isEscudoActivo();
-
-        // Controlar movimiento de la formación
-        if (getNivelActual() == 1 || getNivelActual() == 2 
-            || (isModoPesadilla() && getOleadaActual() % 5 != 0) || estadoJefe == EstadoJefe.REFUERZOS) {
-
+        // Controla el movimiento de las formaciones y los refuerzos.
+        if (getNivelActual() == 1 || getNivelActual() == 2 || (isModoPesadilla() && getOleadaActual() % 5 != 0) || estadoJefe == EstadoJefe.REFUERZOS) {
             actualizarVelocidadEnemigos();
             actualizarDisparosEnemigos();
             moverFormacion();
             detectarInvasion();
-
         if (partidaTerminada) {
-                return;
-            }
+            return;
         }
-
-        // Sincronizar kamikazes
+    }
+        // Sincroniza el movimiento de los kamikazes.
         sincronizarKamikazes();
 
-        // Actualización polimórfica
+        // Actualización polimórfica, excluyendo al jefe durante sus transiciones.
         for (EntidadJuego entidad : entidades) {
             if (entidad.isActiva() && !jefeEnTransicion(entidad)) {
                 entidad.actualizar();
             }
         }
-
-        // Sonido de desactivación del escudo
+        // Sonido de desactivación del escudo.
         if (escudoAnterior && !jugador.isEscudoActivo()) {
             if (gestorAudios != null) {
                 gestorAudios.reproducirEfecto("EscudoDesactivado.wav");
             }
         }
-
-        // Disparos enemigos
         dispararEnemigos();
 
         int vidasAnteriores = jugador.getVidas();
 
-        // Detectar colisiones
+        // Detecta las colisiones entre las entidades.
         detectarColisiones();
         detectarColisionKamikazesBarreras();
         detectarColisionJugadorEnemigos();
-        // Sonido de daño del jugador
+
+        // Reproduce el sonido de daño si el jugador pierde vidas y sobrevive.
         if (jugador.getVidas() < vidasAnteriores && !jugador.sinVidas() && gestorAudios != null) {
             gestorAudios.reproducirEfecto("danio.wav");
         }
-        // Sonido de salud baja
+        // Sonido de salud baja.
         if (vidasAnteriores > 1 && jugador.getVidas() == 1) {
             if (gestorAudios != null) {
                 gestorAudios.reproducirEfecto("SaludBaja.wav");
             }
         }
-        // Eliminar todas las entidades inactivas
+        // Expresión lambda que elimina las entidades inactivas.
         entidades.removeIf(entidad -> !entidad.isActiva());
 
-        // Detectar columnas vacías
-        if (getNivelActual() == 2 || (isModoPesadilla() && getOleadaActual() % 5 != 0) 
-            || (estadoJefe == EstadoJefe.REFUERZOS && faseRefuerzos == 3)) {
-                detectarColumnasVacias();
+        // Detecta columnas vacías para generar kamikazes.
+        if (getNivelActual() == 2 || (isModoPesadilla() && getOleadaActual() % 5 != 0) || (estadoJefe == EstadoJefe.REFUERZOS && faseRefuerzos == 3)) {
+            detectarColumnasVacias();
         }
-        // Comprobar derrota y transiciones
+        // Controla la derrota, las fases del jefe y las siguientes oleadas.
         if (jugador.sinVidas()) {
             partidaTerminada = true;
         } else if (jefeFinal != null && jefeFinal.isActiva()) {
@@ -486,15 +502,19 @@ public class Partida {
 
         return 1.0 - (double) restantes / cantidadInicialEnemigos;
     }
+    /**
+    * Genera los proyectiles del jugador y reproduce el sonido del disparo.
+    */
     public void dispararJugador() {
         if (partidaTerminada) {
             return;
         }
 
-        List<Proyectil> disparos = jugador.disparar();
+            List<Proyectil> disparos = jugador.disparar();
 
-        if (!disparos.isEmpty()) {
-            entidades.addAll(disparos);
+            // Reproduce el sonido únicamente si se generan proyectiles.
+            if (!disparos.isEmpty()) {
+                entidades.addAll(disparos);
 
             if (gestorAudios != null) {
                 gestorAudios.reproducirEfecto("disparo.wav");
@@ -616,6 +636,10 @@ public class Partida {
             }
         }
     }
+    /**
+ * Detecta las colisiones de los kamikazes contra las barreras,
+ * destruyendo al enemigo y reduciendo la resistencia de la barrera.
+ */
     private void detectarColisionKamikazesBarreras() {
 
         for (Enemigo enemigo : getEnemigos()) {
@@ -629,10 +653,12 @@ public class Partida {
                         kamikaze.destruir();
                         barrera.recibirImpacto();
 
+                        // Reproduce el sonido al destruirse la barrera.
                         if (!barrera.isActiva() && gestorAudios != null) {
                             gestorAudios.reproducirEfecto("RoturaBarrera.wav");
                         }
 
+                        // Evita que el kamikaze dañe más de una barrera.
                         break;
                     }
                 }
@@ -720,25 +746,32 @@ public class Partida {
     public int getNivelActual() {
         return gestorNiveles.getNivelActual();
     }
+    /**
+    * Obtiene la oleada actual o la fase de combate del jefe final.
+    *
+    * @return número de la oleada o fase actual.
+    */
     public int getOleadaActual() {
         if (getNivelActual() == 3) {
-
+            // Determina la fase del jefe según los refuerzos activados.
             if (refuerzosRojos) {
                 return 3;
             }
-
             if (refuerzosAmarillos) {
                 return 2;
             }
-
             return 1;
         }
         return gestorNiveles.getOleadaActual();
     }
-
+    /**
+    * Carga la siguiente oleada conservando el estado del jugador
+    * y configura al jefe avanzado cuando corresponde.
+    */
     private void cargarSiguienteOleada() {
         gestorNiveles.siguienteOleada();
 
+        // Elimina los proyectiles de la oleada anterior.
         entidades.removeAll(getProyectiles());
 
         List<Enemigo> nuevosEnemigos = gestorNiveles.cargarNivel(jugador);
@@ -749,6 +782,7 @@ public class Partida {
 
         configurarJefe();
 
+        // Restablece las ocho columnas del modo Pesadilla.
         if (isModoPesadilla()) {
             cantidadColumnas = 8;
         }
@@ -757,23 +791,23 @@ public class Partida {
 
         configurarColumnas();
     }
-    private void configurarColumnas() {
+        private void configurarColumnas() {
 
-        if (!isModoPesadilla()) {
-            return;
-        }
-
-        for (int columna = 0; columna < cantidadColumnas; columna++) {
-
-            boolean ocupada = false;
-
-            for (Enemigo enemigo : getEnemigos()) {
-
-                if (enemigo.getColumna() == columna) {
-                    ocupada = true;
-                    break;
-                }
+            if (!isModoPesadilla()) {
+                return;
             }
+
+            for (int columna = 0; columna < cantidadColumnas; columna++) {
+
+                boolean ocupada = false;
+
+                for (Enemigo enemigo : getEnemigos()) {
+
+                    if (enemigo.getColumna() == columna) {
+                        ocupada = true;
+                        break;
+                    }
+                }
             columnasUtilizadas[columna] = !ocupada;
         }
     }
@@ -783,12 +817,17 @@ public class Partida {
     public boolean isPartidaTerminada() {
         return partidaTerminada;
     }
+    /**
+    * Comprueba si se cumplen las condiciones para completar el nivel.
+    *
+    * @return true si el nivel ha sido completado.
+    */
     public boolean isNivelCompletado() {
 
+        // Evita declarar la victoria mientras el jefe siga activo.
         if (getNivelActual() == 3 && jefeFinal != null && jefeFinal.isActiva()) {
-        return false;
+            return false;
         }
-
         return getEnemigos().isEmpty() && !jugador.sinVidas() && !derrotaPorInvasion && !gestorNiveles.hayMasOleadas();
     }
     public void agregarBarreras(Barrera barreraIzquierda, Barrera barreraDerecha) {

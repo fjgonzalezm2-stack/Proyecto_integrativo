@@ -1,7 +1,3 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package juego.ui;
 
 import java.awt.AlphaComposite;
@@ -27,6 +23,11 @@ import juego.fondo.AnimacionMenu;
 import juego.fondo.JuegoFondo;
 import juego.fuentes.GestorFuentes;
 
+/**
+ * Representa el menú principal del videojuego.
+ * Gestiona los botones de navegación, el fondo animado,
+ * el resplandor del título y la aparición progresiva de las opciones.
+ */
 public class PanelMenu extends JPanel {
 
     private JuegoFondo fondoMenu;
@@ -35,20 +36,28 @@ public class PanelMenu extends JPanel {
     private Timer timerMenu;
     private final AnimacionMenu animacionMenu = new AnimacionMenu();
 
+    // Variables que controlan el pulso del título y la entrada de los botones.
     private double fase = 0;
     private int tiempoEntrada = 0;
 
+    /**
+     * Construye la interfaz del menú principal y configura sus eventos.
+     *
+     * @param ventana ventana principal encargada de cambiar las pantallas.
+     */
     public PanelMenu(VentanaPrincipal ventana) {
 
         setLayout(new BorderLayout());
         setBackground(Color.BLACK);
 
+        // Clase anónima que extiende el fondo para incorporar las animaciones del menú.
         fondoMenu = new JuegoFondo() {
 
             @Override
             protected void paintComponent(Graphics g) {
                 super.paintComponent(g);
 
+                // Se crea una copia del contexto gráfico para no alterar el original.
                 Graphics2D g2d = (Graphics2D) g.create();
 
                 animacionMenu.dibujar(g2d, getWidth(), getHeight());
@@ -56,25 +65,24 @@ public class PanelMenu extends JPanel {
                 g2d.dispose();
             }
         };
+
         fondoMenu.setLayout(new GridBagLayout());
         add(fondoMenu, BorderLayout.CENTER);
 
-        // Contenedor principal
+        // Contenedor transparente que organiza los elementos verticalmente.
         JPanel contenido = new JPanel();
 
         contenido.setOpaque(false);
-        contenido.setLayout(
-            new BoxLayout(contenido, BoxLayout.Y_AXIS)
-        );
+        contenido.setLayout(new BoxLayout(contenido, BoxLayout.Y_AXIS));
 
-        // Titulo con resplandor
+        // Creación del título animado.
         pnlTitulo = crearTitulo();
         pnlTitulo.setAlignmentX(CENTER_ALIGNMENT);
 
         contenido.add(pnlTitulo);
         contenido.add(Box.createVerticalStrut(25));
 
-        // Panel de botones
+        // GridBagLayout permite distribuir los botones en filas.
         JPanel pnlBotones = new JPanel(new GridBagLayout());
         pnlBotones.setOpaque(false);
 
@@ -92,6 +100,7 @@ public class PanelMenu extends JPanel {
         JButton btnCodigos = crearBoton("CÓDIGOS", 5);
         JButton btnSalir = crearBoton("SALIR", 6);
 
+        // Arreglo que permite administrar todos los botones mediante ciclos.
         botones = new JButton[] {
             btnInicio,
             btnPuntuaciones,
@@ -103,39 +112,32 @@ public class PanelMenu extends JPanel {
         };
 
         for (int i = 0; i < botones.length; i++) {
-
             gbc.gridy = i;
-
             pnlBotones.add(botones[i], gbc);
         }
 
         contenido.add(pnlBotones);
         contenido.add(Box.createVerticalStrut(15));
 
-        // Indicacion inferior
-        JLabel indicacion = new JLabel(
-            "SELECCIONA UNA OPCIÓN"
-        );
+        // Indicación ubicada debajo de las opciones del menú.
+        JLabel indicacion = new JLabel("SELECCIONA UNA OPCIÓN");
 
-        indicacion.setFont(
-            GestorFuentes.obtenerFuente(12f)
-        );
-
-        indicacion.setForeground(
-            new Color(160, 210, 170)
-        );
-
+        indicacion.setFont(GestorFuentes.obtenerFuente(12f));
+        indicacion.setForeground(new Color(160, 210, 170));
         indicacion.setAlignmentX(CENTER_ALIGNMENT);
 
         contenido.add(indicacion);
 
         fondoMenu.add(contenido);
 
-        // Animaciones del menu
+        // Temporizador de 16 milisegundos que permite actualizar las
+        // animaciones aproximadamente 60 veces por segundo.
         timerMenu = new Timer(16, e -> {
+
             animacionMenu.actualizar(fondoMenu.getWidth(), fondoMenu.getHeight());
             fondoMenu.repaint();
 
+            // Incrementa la fase utilizada para generar el pulso del título.
             fase += 0.035;
 
             if (tiempoEntrada < 100) {
@@ -144,17 +146,16 @@ public class PanelMenu extends JPanel {
 
             pnlTitulo.repaint();
 
+            // Habilita los botones progresivamente según su posición en el arreglo.
             for (int i = 0; i < botones.length; i++) {
 
-                botones[i].setEnabled(
-                    tiempoEntrada >= i * 5 + 15
-                );
-
+                botones[i].setEnabled(tiempoEntrada >= i * 5 + 15);
                 botones[i].repaint();
             }
         });
 
-        // EVENTOS
+        // Expresiones lambda que gestionan los eventos de los botones
+        // y permiten navegar entre las pantallas del videojuego.
         btnInicio.addActionListener(e -> {
             ventana.mostrarPantalla("NombreJugador");
         });
@@ -184,9 +185,15 @@ public class PanelMenu extends JPanel {
         });
     }
 
-    // Panel del titulo
+    /**
+     * Crea un panel personalizado que dibuja el título del videojuego
+     * utilizando la fuente retro y un efecto de resplandor.
+     *
+     * @return panel que contiene el título animado.
+     */
     private JPanel crearTitulo() {
 
+        // Clase anónima que sobrescribe el método de dibujo de JPanel.
         JPanel titulo = new JPanel() {
 
             @Override
@@ -194,20 +201,12 @@ public class PanelMenu extends JPanel {
 
                 super.paintComponent(g);
 
-                Graphics2D g2d =
-                    (Graphics2D) g.create();
+                Graphics2D g2d = (Graphics2D) g.create();
 
-                g2d.setFont(
-                    GestorFuentes.obtenerFuente(48f)
-                );
+                g2d.setFont(GestorFuentes.obtenerFuente(48f));
 
-                dibujarTextoBrillante(
-                    g2d, "DEFENSORES", getWidth(), 60
-                );
-
-                dibujarTextoBrillante(
-                    g2d, "DE LA GALAXIA", getWidth(), 115
-                );
+                dibujarTextoBrillante(g2d, "DEFENSORES", getWidth(), 60);
+                dibujarTextoBrillante(g2d, "DE LA GALAXIA", getWidth(), 115);
 
                 g2d.dispose();
             }
@@ -220,84 +219,88 @@ public class PanelMenu extends JPanel {
         return titulo;
     }
 
-    // Dibujar texto blanco con resplandor verde
-    private void dibujarTextoBrillante(
-        Graphics2D g2d,
-        String texto,
-        int ancho,
-        int y
-    ) {
+    /**
+     * Dibuja un texto blanco rodeado por un resplandor verde animado.
+     *
+     * @param g2d contexto gráfico utilizado para dibujar.
+     * @param texto texto que se desea mostrar.
+     * @param ancho ancho disponible para centrar el texto.
+     * @param y posición vertical de la línea base del texto.
+     */
+    private void dibujarTextoBrillante(Graphics2D g2d, String texto, int ancho, int y) {
 
         FontMetrics fm = g2d.getFontMetrics();
 
+        // Calcula la posición horizontal para centrar el texto.
         int x = (ancho - fm.stringWidth(texto)) / 2;
 
+        // Math.sin genera una oscilación continua.
+        // El cálculo mantiene el pulso entre 0.5 y 1 para variar el brillo.
         double pulso = 0.75 + 0.25 * Math.sin(fase);
 
-        // Capas del resplandor
+        // Genera varias capas de resplandor alrededor del texto.
         for (int radio = 5; radio >= 1; radio--) {
 
-            int transparencia =(int) ((6 - radio) * 2 * pulso);
+            // Las capas interiores tienen mayor opacidad.
+            int transparencia = (int) ((6 - radio) * 2 * pulso);
 
-            g2d.setColor(
-                new Color(0, 255, 40, transparencia)
-            );
+            g2d.setColor(new Color(0, 255, 40, transparencia));
 
             for (int dx = -radio; dx <= radio; dx++) {
 
                 for (int dy = -radio; dy <= radio; dy++) {
 
+                    // Ecuación de una región circular que limita el resplandor
+                    // a los desplazamientos ubicados dentro del radio.
                     if (dx * dx + dy * dy <= radio * radio) {
 
-                        g2d.drawString(
-                            texto, x + dx, y + dy
-                        );
+                        g2d.drawString(texto, x + dx, y + dy);
                     }
                 }
             }
         }
 
-        // Texto principal
+        // Dibuja el texto principal sobre las capas de resplandor.
         g2d.setColor(Color.WHITE);
         g2d.drawString(texto, x, y);
     }
 
-    // Botones personalizados estilo arcade
+    /**
+     * Crea un botón personalizado con estilo arcade, aparición progresiva
+     * y efectos visuales al pasar el cursor o recibir el foco.
+     *
+     * @param texto texto que mostrará el botón.
+     * @param indice posición que determina su tiempo de aparición.
+     * @return botón personalizado.
+     */
     private JButton crearBoton(String texto, int indice) {
 
+        // Clase anónima que personaliza la representación gráfica de JButton.
         JButton boton = new JButton(texto) {
 
             @Override
             protected void paintComponent(Graphics g) {
 
-                Graphics2D g2d =
-                    (Graphics2D) g.create();
+                Graphics2D g2d = (Graphics2D) g.create();
 
-                // Aparicion progresiva
-                float opacidad = Math.max(
-                    0f,
-                    Math.min(
-                        1f,
-                        (tiempoEntrada - indice * 5) / 15f
-                    )
-                );
+                // Math.min y Math.max limitan la opacidad entre 0 y 1.
+                // El índice retrasa la aparición de cada botón.
+                float opacidad = Math.max(0f, Math.min(1f, (tiempoEntrada - indice * 5) / 15f));
 
-                g2d.setComposite(
-                    AlphaComposite.getInstance(
-                        AlphaComposite.SRC_OVER,
-                        opacidad
-                    )
-                );
+                // AlphaComposite aplica la transparencia a los elementos dibujados.
+                g2d.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, opacidad));
 
-                boolean seleccionado =
-                    getModel().isRollover() || isFocusOwner();
+                // Detecta si el cursor está sobre el botón o si posee el foco.
+                boolean seleccionado = getModel().isRollover() || isFocusOwner();
 
+                // El operador ternario reduce el margen al seleccionar el botón,
+                // haciendo que visualmente aumente de tamaño.
                 int margen = seleccionado ? 3 : 8;
 
                 int ancho = getWidth() - margen * 2;
                 int alto = getHeight() - margen * 2;
 
-                // Fondo del boton
+                // Cambia el color del fondo según el estado del botón.
                 if (seleccionado) {
 
                     g2d.setColor(new Color(0, 65, 15));
@@ -309,55 +312,33 @@ public class PanelMenu extends JPanel {
 
                 g2d.fillRect(margen, margen, ancho, alto);
 
-                // Resplandor al seleccionar
+                // Dibuja bordes adicionales para generar un resplandor.
                 if (seleccionado) {
 
                     for (int i = 3; i >= 1; i--) {
 
-                        g2d.setColor(
-                            new Color(0, 255, 40, 30)
-                        );
+                        g2d.setColor(new Color(0, 255, 40, 30));
 
-                        g2d.drawRect(
-                            margen - i,
-                            margen - i,
-                            ancho + i * 2,
-                            alto + i * 2
-                        );
+                        g2d.drawRect(margen - i, margen - i, ancho + i * 2, alto + i * 2);
                     }
                 }
 
-                // Borde
-                g2d.setColor(
-                    seleccionado
-                        ? Color.GREEN
-                        : new Color(0, 150, 55)
-                );
+                // Configura el color del borde principal.
+                g2d.setColor(seleccionado ? Color.GREEN : new Color(0, 150, 55));
 
                 g2d.drawRect(margen, margen, ancho, alto);
 
-                // Texto
-                g2d.setFont(
-                    GestorFuentes.obtenerFuente(
-                        seleccionado ? 19f : 17f
-                    )
-                );
+                // Aumenta el tamaño de la fuente y cambia su color al seleccionar.
+                g2d.setFont(GestorFuentes.obtenerFuente(seleccionado ? 19f : 17f));
 
-                g2d.setColor(
-                    seleccionado
-                        ? Color.WHITE
-                        : new Color(70, 255, 110)
-                );
+                g2d.setColor(seleccionado ? Color.WHITE : new Color(70, 255, 110));
 
+                // FontMetrics permite obtener las dimensiones del texto
+                // para centrarlo horizontal y verticalmente.
                 FontMetrics fm = g2d.getFontMetrics();
 
-                int x = (
-                    getWidth() - fm.stringWidth(getText())
-                ) / 2;
-
-                int y = (
-                    getHeight() - fm.getHeight()
-                ) / 2 + fm.getAscent();
+                int x = (getWidth() - fm.stringWidth(getText())) / 2;
+                int y = (getHeight() - fm.getHeight()) / 2 + fm.getAscent();
 
                 g2d.drawString(getText(), x, y);
 
@@ -367,24 +348,29 @@ public class PanelMenu extends JPanel {
 
         boton.setPreferredSize(new Dimension(340, 54));
 
+        // Desactiva la apariencia predeterminada de Swing
+        // para utilizar exclusivamente el diseño personalizado.
         boton.setOpaque(false);
         boton.setContentAreaFilled(false);
         boton.setBorderPainted(false);
         boton.setFocusPainted(false);
         boton.setRolloverEnabled(true);
 
-        boton.setCursor(
-            new Cursor(Cursor.HAND_CURSOR)
-        );
+        boton.setCursor(new Cursor(Cursor.HAND_CURSOR));
 
         return boton;
     }
 
+    /**
+     * Reinicia y activa las animaciones al ingresar al menú principal.
+     * Los botones permanecen deshabilitados hasta completar su aparición.
+     */
     public void iniciarAnimacion() {
 
         tiempoEntrada = 0;
         fase = 0;
         animacionMenu.reiniciar();
+
         for (JButton boton : botones) {
             boton.setEnabled(false);
         }
@@ -393,6 +379,10 @@ public class PanelMenu extends JPanel {
         timerMenu.start();
     }
 
+    /**
+     * Detiene las animaciones al abandonar el menú principal
+     * para evitar actualizaciones gráficas innecesarias.
+     */
     public void detenerAnimacion() {
 
         fondoMenu.detenerAnimacion();
